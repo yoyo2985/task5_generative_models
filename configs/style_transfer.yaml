@@ -1,0 +1,15 @@
+seed: 42
+content: data/content/content.jpg
+style: data/style/style.jpg
+output_root: outputs/style_transfer
+image_size: 512
+steps: 300
+content_weight: 1.0
+style_weight: 1000000.0
+style_weights: [10000.0, 100000.0, 1000000.0, 10000000.0]
+content_layer: conv4_2
+style_layers: [conv1_1, conv2_1, conv3_1, conv4_1, conv5_1]
+layer_sets:
+  shallow: [conv1_1, conv2_1]
+  full: [conv1_1, conv2_1, conv3_1, conv4_1, conv5_1]
+  deep: [conv4_1, conv5_1]

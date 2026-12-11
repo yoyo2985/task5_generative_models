@@ -1,0 +1,854 @@
+%!TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+
+% ==================== 页面与中文排版 ====================
+\usepackage[UTF8,heading=true,zihao=-4]{ctex}
+\usepackage[a4paper,top=2.4cm,bottom=2.4cm,left=2.4cm,right=2.4cm]{geometry}
+
+% ==================== 字体设置：宋体 + Times New Roman ====================
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Times New Roman}
+\setmonofont{Consolas}[Scale=0.88]
+\setCJKmainfont[AutoFakeBold=2.2,AutoFakeSlant=0.2]{SimSun}
+\setCJKsansfont[AutoFakeBold=2.0]{SimSun}
+\setCJKmonofont{SimSun}
+
+% ==================== 常用宏包 ====================
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[section]{placeins}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+
+% ==================== 蓝橙学术配色 ====================
+\definecolor{NavyBlue}{HTML}{1B4F72}
+\definecolor{SteelBlue}{HTML}{2874A6}
+\definecolor{SkyTint}{HTML}{EAF2F8}
+\definecolor{WarmOrange}{HTML}{D35400}
+\definecolor{OrangeTint}{HTML}{FEF5E7}
+
+% ==================== 超链接样式 ====================
+\hypersetup{
+  colorlinks=true,
+  linkcolor=NavyBlue,
+  citecolor=SteelBlue,
+  urlcolor=WarmOrange,
+  pdftitle={生成对抗网络手写数字生成与神经图像风格迁移实验报告},
+  pdfauthor={钟子悠 (2452985)}
+}
+
+% ==================== 标题与章节格式 ====================
+\ctexset{
+  section = {
+    format = \Large\bfseries\color{NavyBlue},
+    beforeskip = 13pt plus 3pt minus 2pt,
+    afterskip = 5pt plus 2pt minus 1pt,
+  },
+  subsection = {
+    format = \large\bfseries\color{SteelBlue},
+    beforeskip = 9pt plus 2pt minus 1pt,
+    afterskip = 3pt plus 1pt minus 1pt,
+  },
+  contentsname = {\Large\bfseries\color{NavyBlue}目\quad 录}
+}
+
+% ==================== 图表标题格式 ====================
+\captionsetup{
+  font=small,
+  labelfont={bf,color=NavyBlue},
+  textfont={normalfont},
+  skip=5pt
+}
+
+% ==================== 页眉与页脚 ====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray} 任务5：生成对抗网络手写数字生成与图像风格迁移实验}
+\fancyhead[R]{\small\color{gray} 钟子悠（2452985）}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ==================== 段落、目录深度与浮动体控制 ====================
+\setcounter{tocdepth}{2}
+\linespread{1.18}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{3em}
+\graphicspath{{figures/}}
+
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{.95}
+\renewcommand{\bottomfraction}{.95}
+\renewcommand{\textfraction}{.05}
+\renewcommand{\floatpagefraction}{.72}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\raggedbottom
+
+\begin{document}
+
+% ==================== 标题区 ====================
+\thispagestyle{empty}
+\begin{center}
+  {\color{NavyBlue}\rule{\linewidth}{1.4pt}}\\[10pt]
+  {\LARGE\bfseries\color{NavyBlue} 生成对抗网络手写数字生成与\\[4pt]多范式神经图像风格迁移实验研究}\\[7pt]
+  {\small\color{SteelBlue} Handwritten Digit Generation (Vanilla GAN, DCGAN, cGAN) and Multi-Paradigm Neural Style Transfer}\\[9pt]
+  \begin{tabular}{@{}c@{\hspace{1.8em}}c@{\hspace{1.8em}}c@{}}
+    \textbf{姓名：}钟子悠 & \textbf{学号：}2452985 & \textbf{作业：}任务5
+  \end{tabular}\\[6pt]
+  {\color{WarmOrange}\rule{\linewidth}{0.7pt}}
+\end{center}
+\vspace{6pt}
+
+% ==================== 摘要（纯文字，无边框） ====================
+\noindent\textbf{摘\quad 要：}针对任务 5 的核心要求与拓展目标，本文完成了 MNIST 手写数字生成、图像风格迁移及内部机理可视化三部分实验。在手写数字生成中，本文对比了 Vanilla GAN、DCGAN 与 cGAN。在 3 随机种子与 50 轮统一预算下，内部评测器与外部 Inception-v3 均给出一致排序（$\mathrm{cGAN} < \mathrm{DCGAN} < \mathrm{Vanilla\ GAN}$，Inception FID 分别为 $8.415\pm 0.291$、$11.388\pm 0.636$、$64.719\pm 1.971$）。加入旁路 EMA 与 BN 重校准后，Vanilla GAN 的 FID 降至 22.947，cGAN 与 DCGAN 分别降至 6.415 与 10.126。针对训练与评测细节，本文还通过独立分类器交叉复核排查了评测器 A 对数字 5 的系统误判，验证了单侧标签平滑与 SN $\times$ TTUR 在当前 BCE+BN 架构下的局限性，并借助跨类形态残差分析（方差比 $0.144\text{--}0.170$，$p=0.005$）与 Lerp/Slerp 插值对照解析了潜空间的编码机理。在图像风格迁移中，本文系统考察了优化式迁移的权重、特征层、正则化、初始化与等时间多尺度策略，并与前馈 AdaIN 及人像场景下的生成式语义重绘进行了跨范式对比与统计分析。最后，从网络拓扑、卷积核、特征图、特征 PCA、Grad-CAM 及 $4\times 4$ 遮挡重要性六个维度完成了模型可解释性可视化。
+\vspace{4pt}
+
+\noindent\textbf{关键词：}生成对抗网络；DCGAN；cGAN；指数移动平均（EMA）；Inception FID；图像风格迁移；AdaIN；多模态风格重绘；模型可解释性可视化
+
+\clearpage
+\tableofcontents
+\clearpage
+
+% ==================== 1. 实验背景、递进设计与架构可视化 ====================
+\section{实验背景、递进研究设计与统一架构可视化}
+
+本次课程作业围绕深度生成模型与神经图像风格迁移提出三项主体实验及提高部分可视化要求：（1）使用原始多层感知机 GAN（Vanilla GAN）~\cite{goodfellow2014generative} 在 MNIST 上生成手写数字；（2）使用深度卷积 DCGAN~\cite{radford2015unsupervised} 与类别条件 cGAN~\cite{mirza2014conditional} 生成手写数字并检验条件可控性；（3）实现图像风格迁移并分析超参数与网络层级作用；同时在提高部分完成网络可视化、卷积核可视化、特征可视化、Grad-CAM 与特征重要性分析。
+
+如果只跑一轮单种子训练并贴几张生成网格，很多实验里真正值得追问的细节其实都会被掩盖。比如 DCGAN 后期生成器损失 $L_G$ 不断上涨到底是不是质量退化、cGAN 出现某类集中错判究竟是生成器画歪了还是评测分类器本身有偏、多尺度风格迁移比全尺寸省下的 40\% 时间在“同等墙钟预算”下究竟算不算真正加速，以及传统 Gram/AdaIN 纹理迁移在真实人像上遇到瓶颈后，现代基于自然语言提示词的语义重绘又带来了怎样的能力边界变化。为此，本工程围绕真实暴露出的问题分阶段递进推进：
+
+\begin{enumerate}[leftmargin=2em,itemsep=2pt,topsep=2pt]
+  \item \textbf{基础基准：}在统一数据预处理、潜空间维度（$z=100$）、优化器（Adam，$lr=2\times 10^{-4}$，$\beta=(0.5,0.999)$）和 50 轮预算下完成 Vanilla GAN、DCGAN、cGAN 训练与评测，跑通冻结 VGG19 的 Gatys 权重扫描与特征层消融，并产出提高部分五维机理可视化。
+  \item \textbf{多种子与分歧诊断：}将三类 GAN 扩展至 42、2026、3407 三个随机种子，补做 DCGAN 单侧标签平滑（0.9）、四阶段检查点定量轨迹、独立分类器 B 复核全部 47 张分歧样本、逐类特征 RMS 多样性与 60,000 训练集最近邻检索，以及 3 内容 $\times$ 3 风格迁移矩阵。
+  \item \textbf{EMA、学习率与风格正则：}对 3 模型 $\times$ 3 种子接入旁路 EMA（衰减率 0.999，不反馈主训练）并用独立噪声重校准 BN，补做 DCGAN 判别器学习率三档对照（$1\times 10^{-4}$/$2\times 10^{-4}$/$4\times 10^{-4}$），在风格迁移中测试固定 TV 正则（$\gamma\in\{0,0.1,1\}$）与两阶段多尺度策略。
+  \item \textbf{外部特征、潜空间机理与三代风格范式：}引入预训练 Inception-v3 2048 维外部 FID 与 $k=3$ 流形 Precision/Recall（10k vs 10k），实施 SN $\times$ TTUR 2$\times$2 因子对照与 CPU/float64 精确 SVD 审计，定量检验 cGAN 固定噪声形态一致性与 Lerp/Slerp 几何差异；在风格迁移端完成等时间（isotime）多尺度闭环、白噪声初始化、相对 TV 与前馈 AdaIN 范式对照，并进一步在真实高分辨率人像上横向比较 AdaIN 三档强度小样与内置 \texttt{image\_gen} 九种摄影、绘画、科幻重绘。
+\end{enumerate}
+
+图~\ref{fig:pipeline_flow} 与图~\ref{fig:arch_unified} 分别从“端到端实验审计闭环”与“四范式前向网络拓扑”两个层次展示了整套工程的系统设计，表~\ref{tab:model_params} 列出了三类 GAN 及两套独立评测分类器的精确参数量与结构细节。
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[
+    font=\zihao{-5},
+    box/.style={rectangle, rounded corners=3.5pt, draw=NavyBlue, fill=SkyTint, line width=0.9pt, align=center, text width=6.4cm, minimum height=1.55cm, inner sep=5pt},
+    midbox/.style={rectangle, rounded corners=3.5pt, draw=SteelBlue, fill=white, line width=0.9pt, align=center, text width=6.4cm, minimum height=1.55cm, inner sep=5pt},
+    obox/.style={rectangle, rounded corners=3.5pt, draw=WarmOrange, fill=OrangeTint, line width=0.9pt, align=center, text width=6.4cm, minimum height=1.55cm, inner sep=5pt},
+    arr/.style={-{Stealth[length=2.4mm]}, line width=1.0pt, color=NavyBlue},
+    oarr/.style={-{Stealth[length=2.4mm]}, line width=1.0pt, color=WarmOrange}
+  ]
+    % 第 1 行（左 -> 右）
+    \node[box] (s1) at (0, 0) {\textbf{\color{NavyBlue}1. 统一基准与多种子训练}\\[2pt]Vanilla / DCGAN / cGAN（50 轮）\\3 种子 42/2026/3407 + 断点续训};
+    \node[box] (s2) at (8.0, 0) {\textbf{\color{NavyBlue}2. 稳定化消融与外部流形评测}\\[2pt]EMA + BN 校准 / 平滑 / SN$\times$TTUR\\A/B 双 CNN + Inception FID \& P/R};
+
+    % 第 2 行（右 -> 左）
+    \node[midbox] (s3) at (8.0, -2.2) {\textbf{\color{SteelBlue}3. 分歧审计与潜空间机理}\\[2pt]47 张 5$\rightarrow$3 复核 / 像素+特征最近邻\\固定 $z$ 形态方差比 / Lerp vs Slerp};
+    \node[obox] (s4) at (0, -2.2) {\textbf{\color{WarmOrange}4. Gatys 优化与 AdaIN 闭环}\\[2pt]$\beta$ 扫描 / 层消融 / 3$\times$3 矩阵 / TV\\等时间多尺度 + 前馈 AdaIN 对比};
+
+    % 第 3 行（左 -> 右）
+    \node[obox] (s5) at (0, -4.4) {\textbf{\color{WarmOrange}5. 真实人像跨范式拓展}\\[2pt]AdaIN 3 风格$\times$3 强度人像小样\\+ \texttt{image\_gen} 九风格语义重绘分析};
+    \node[box] (s6) at (8.0, -4.4) {\textbf{\color{NavyBlue}6. 五维可解释性与自动核验}\\[2pt]卷积核 / 特征图 / PCA / Grad-CAM\\4$\times$4 遮挡重要性与 SHA-256 验收};
+
+    \draw[arr] (s1.east) -- (s2.west);
+    \draw[arr] (s2.south) -- (s3.north);
+    \draw[oarr] (s3.west) -- (s4.east);
+    \draw[oarr] (s4.south) -- (s5.north);
+    \draw[arr] (s5.east) -- (s6.west);
+  \end{tikzpicture}
+  \caption{本工程端到端研究闭环流程：蓝色为手写数字生成、消融审计与可解释性主线，橙色为三代图像风格迁移与真实人像跨范式拓展主线。}
+  \label{fig:pipeline_flow}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=4.5mm and 5.5mm,
+    font=\small,
+    box/.style={rectangle, rounded corners=2.5pt, draw=NavyBlue, fill=SkyTint, thick, align=center, minimum height=7.2mm, inner sep=4pt},
+    midbox/.style={rectangle, rounded corners=2.5pt, draw=SteelBlue, fill=white, thick, align=center, minimum height=7.2mm, inner sep=4pt},
+    obox/.style={rectangle, rounded corners=2.5pt, draw=WarmOrange, fill=OrangeTint, thick, align=center, minimum height=7.2mm, inner sep=4pt},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=NavyBlue},
+    oarr/.style={-{Stealth[length=2.2mm]}, thick, color=WarmOrange}
+  ]
+    % 列 1：Vanilla GAN
+    \node[box, minimum width=3.9cm] (v_z) {噪声 $z\sim\mathcal{N}(0,I_{100})$};
+    \node[midbox, below=of v_z, minimum width=3.9cm] (v_g) {MLP 生成器 $G$\\100$\rightarrow$256$\rightarrow$512$\rightarrow$1024$\rightarrow$784\\LeakyReLU(0.2) + Tanh};
+    \node[box, below=of v_g, minimum width=3.9cm] (v_x) {生成图 $1\times 28\times 28$\\（无 BN、无空间偏置）};
+    \node[midbox, below=of v_x, minimum width=3.9cm] (v_d) {MLP 判别器 $D$\\784$\rightarrow$512$\rightarrow$256$\rightarrow$1 logit\\Dropout(0.3)};
+
+    % 列 2：DCGAN
+    \node[box, right=0.45cm of v_z, minimum width=4.0cm] (d_z) {噪声 $z\in\mathbb{R}^{100\times 1\times 1}$};
+    \node[midbox, below=of d_z, minimum width=4.0cm] (d_g) {转置卷积生成器 $G$\\1$\rightarrow$7(128)$\rightarrow$14(64)$\rightarrow$28(1)\\中间层 BN + ReLU + Tanh};
+    \node[box, below=of d_g, minimum width=4.0cm] (d_x) {生成图 $1\times 28\times 28$\\+ 旁路 EMA / BN 重校准};
+    \node[midbox, below=of d_x, minimum width=4.0cm] (d_d) {步长卷积判别器 $D$\\28$\rightarrow$14(64)$\rightarrow$7(128)$\rightarrow$1\\首层无 BN / 可选 SN};
+
+    % 列 3：cGAN
+    \node[box, right=0.45cm of d_z, minimum width=4.2cm] (c_z) {噪声 $z$(100) $\oplus$ Embed($y$,50)\\拼接 150 维条件输入};
+    \node[midbox, below=of c_z, minimum width=4.2cm] (c_g) {条件转置卷积 $G$\\150$\rightarrow$128$\times$7$\times$7$\rightarrow$64$\times$14$\times$14\\$\rightarrow$1$\times$28$\times$28 + Tanh};
+    \node[box, below=of c_g, minimum width=4.2cm] (c_x) {图像(1) $\oplus$ One-Hot($y$,10)\\空间拼接 11$\times$28$\times$28};
+    \node[midbox, below=of c_x, minimum width=4.2cm] (c_d) {条件卷积判别器 $D$\\11$\rightarrow$64$\rightarrow$128$\rightarrow$1 logit\\BCEWithLogitsLoss};
+
+    % 列 4：三代风格迁移范式
+    \node[obox, right=0.45cm of c_z, minimum width=4.3cm] (s_in) {内容原图 $I_c$ (+ 风格图 $I_s$)\\长边 512 / 人像 1049$\times$1500};
+    \node[obox, below=of s_in, minimum width=4.3cm] (s_vgg) {范式一：Gatys 优化\\冻结 VGG19 (AvgPool)\\conv4\_2 + 5 层 Gram / L-BFGS};
+    \node[midbox, below=of s_vgg, minimum width=4.3cm] (s_adain) {范式二：前馈 AdaIN\\匹配 VGG 编码 \\+ 通道均值方差对齐\\解码器单次前向 (32--47 ms)};
+    \node[obox, below=of s_adain, minimum width=4.3cm] (s_ig) {范式三：多模态语义重绘\\内置 \texttt{image\_gen} 身份保持提示词\\免参考图九风格高分重绘};
+
+    \draw[arr] (v_z) -- (v_g); \draw[arr] (v_g) -- (v_x); \draw[arr] (v_x) -- (v_d);
+    \draw[arr] (d_z) -- (d_g); \draw[arr] (d_g) -- (d_x); \draw[arr] (d_x) -- (d_d);
+    \draw[arr] (c_z) -- (c_g); \draw[arr] (c_g) -- (c_x); \draw[arr] (c_x) -- (c_d);
+    \draw[oarr] (s_in) -- (s_vgg); \draw[oarr, dashed] (s_in.east) -- ++(0.25,0) |- (s_adain.east);
+    \draw[oarr, dashed] (s_in.east) -- ++(0.25,0) |- (s_ig.east);
+  \end{tikzpicture}}
+  \caption{网络可视化：三类手写数字 GAN（蓝框）与三代神经风格迁移范式（橙框）的统一网络结构与前向数据流。}
+  \label{fig:arch_unified}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{三类 GAN 生成器、判别器与独立评测分类器的结构与参数量明细}
+  \label{tab:model_params}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lrrrll}
+    \toprule
+    网络名称 & $G$ 参数量 & $D$ 参数量 & 总参数量 & 核心层与归一化设计 & 条件注入 / 训练定位 \\
+    \midrule
+    Vanilla GAN & 1,486,352 & 533,505 & 2,019,857 & 全连接 MLP；$D$ 含 Dropout(0.3)，无 BN & 无条件；非饱和 BCEWithLogits \\
+    DCGAN       &   759,681 & 138,689 &   898,370 & 转置卷积/步长卷积；中间层 BN，$D$ 首层无 BN & 无条件；非饱和 BCEWithLogits \\
+    cGAN        & 1,073,781 & 148,929 & 1,222,710 & DCGAN 骨干扩展；$G$ 150 维输入，$D$ 11 通道 & $G$ 拼 50 维嵌入，$D$ 拼 10 通道 one-hot \\
+    \midrule
+    评测 CNN (A/B) & — & — & $\sim$421k & Conv(1$\rightarrow$32$\rightarrow$64) + 128 维 ReLU 特征 + FC(10) & A：5 轮测试 98.66\%；B：验证选模 99.21\% \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+Vanilla GAN 总参数量（2.02M）是 DCGAN（0.90M）的 2.25 倍，也比 cGAN（1.22M）高 65\%。后续全连接网络在生成质量、稳定性与模式覆盖上的全面落后，是全连接层把 $28\times 28$ 像素展平成 784 维无序向量，丢失了二维空间局部相关性与平移等变归纳偏置。
+\FloatBarrier
+
+% ==================== 2. GAN 基础训练动态、多种子基准与外部评测 ====================
+\section{手写数字生成：训练动态、多种子基准与外部流形评测}
+
+\subsection{三模型训练动态与固定噪声演化观察}
+
+正式 GAN 基准在全部 60,000 张 MNIST 训练集（$28\times 28$ 灰度，归一化至 $[-1,1]$）上展开，batch size 为 128，统一训练 50 轮；生成器与判别器均采用 Adam（$lr=2\times 10^{-4}$，$\beta_1=0.5,\beta_2=0.999$），判别器末端直接输出 raw logit，不接 Sigmoid，损失统一采用 \texttt{BCEWithLogitsLoss}：
+\begin{equation}
+  \mathcal{L}_D = \mathbb{E}_{x\sim p_{\text{data}}}[\mathrm{BCE}(D(x), 1)] + \mathbb{E}_{z\sim p_z}[\mathrm{BCE}(D(G(z)), 0)], \qquad
+  \mathcal{L}_G = \mathbb{E}_{z\sim p_z}[\mathrm{BCE}(D(G(z)), 1)]
+  \label{eq:gan_loss}
+\end{equation}
+这里生成器采用非饱和（non-saturating）形式，避免训练初期判别器过于强势导致 $-\log(1-D(G(z)))$ 梯度消失。图~\ref{fig:train_curves} 展示了 seed=42 下三个模型 50 轮的损失与 Sigmoid 判别概率演化，图~\ref{fig:evo_grid} 给出同一组固定噪声 $z_{\mathrm{fixed}}$ 在第 1、10、30、50 轮的生成演进。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{01_training_curves_3models.pdf}
+  \caption{Vanilla GAN、DCGAN 与 cGAN（seed=42）在 50 轮训练中的生成器/判别器 BCE 损失（上）与 Sigmoid 判别概率（下）演化曲线。}
+  \label{fig:train_curves}
+\end{figure}
+
+结合图~\ref{fig:train_curves}、图~\ref{fig:evo_grid} 和图~\ref{fig:traj_multiseed}(a) 可以看到，DCGAN 的生成器损失 $L_G$ 在第 15 轮后升至 2.0 以上，判别器输出 $D(G(z))$ 也跌破 0.25。但对应检查点的 MNIST-FD 并未恶化，反而从第 1 轮的 350.21、第 10 轮的 111.02 持续下降至第 30 轮的 60.87 与第 50 轮的 45.29，第 50 轮的生成笔画在视觉上也最为清晰。这说明对抗损失只反映当前 $G$ 与 $D$ 的博弈强弱，并不能直接衡量生成分布与真实分布的距离。相比之下，cGAN 引入类别标签后，将 10 模态的联合分布分解为 10 个独立条件子分布，收敛更快：第 10 轮 MNIST-FD 即降至 26.08（不到 Vanilla GAN 第 50 轮 58.62 的一半），而在第 30--50 轮间轻微回升至 28.49。由此可见，条件约束能显著加快收敛，后期继续增加训练轮次未必能进一步压低特征距离。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{fig_evolution_comparison.png}
+  \caption{固定噪声 $z_{\mathrm{fixed}}$ 下 Vanilla GAN、DCGAN 与 cGAN 在第 1、10、30、50 轮的生成演化对比（cGAN 每列对应固定标签 0--9）。}
+  \label{fig:evo_grid}
+\end{figure}
+
+\subsection{多种子稳定性、类别覆盖与逐类多样性分析}
+
+为量化训练随机性，\texttt{extensions\_v1} 与 \texttt{extensions\_v2} 将三类 GAN 扩展至 42、2026、3407 三个种子。在固定评测噪声（seed=10042，5,000 张生成图对比 MNIST 测试集前 5,000 张）下，使用两套独立训练的 128 维 CNN 分别计算 MNIST-FD：主评测器 A（5 轮，测试准确率 98.66\%）与诊断评测器 B（55k/5k 验证选模第 7 轮，测试准确率 99.21\%）。逐种子结果及均值 $\pm$ 样本标准差（\texttt{ddof=1}）见表~\ref{tab:multiseed_detail}，四阶段检查点轨迹与双评测器排序一致性见图~\ref{fig:traj_multiseed}。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{三类 GAN 在三随机种子下的逐种子明细与双自训评测器汇总}
+  \label{tab:multiseed_detail}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    模型 & seed=42 (A) & seed=2026 (A) & seed=3407 (A) & 三种子均值 $\pm$ SD (A) & 三种子均值 $\pm$ SD (B) & 预测类别熵 $\uparrow$ & 50 轮耗时 (分) \\
+    \midrule
+    Vanilla GAN & 58.621 & 94.742 & 79.451 & $77.604 \pm 18.131$ & $103.553 \pm 18.621$ & $2.2587 \pm 0.0150$ & 10.33 \\
+    DCGAN       & 45.292 & 42.448 & 47.222 & $44.987 \pm 2.402$  &  $68.925 \pm 1.133$  & $2.2811 \pm 0.0035$ &  3.05 \\
+    cGAN        & 28.492 & 25.981 & 24.807 & $26.427 \pm 1.882$  &  $29.138 \pm 3.500$  & $2.3020 \pm 0.0004$ &  3.83 \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{2pt}
+  {\footnotesize 注：A 与 B 特征空间各自独立，绝对数值不可跨空间互换；两者在各自空间均一致给出 $\mathrm{cGAN} < \mathrm{DCGAN} < \mathrm{Vanilla}$。}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{02_trajectories_and_multiseed.pdf}
+  \caption{(a) seed=42 四阶段检查点（Epoch 1/10/30/50）的 MNIST-FD 演化轨迹；(b) 三随机种子基准在主评测器 A 与独立评测器 B 下的排序一致性。}
+  \label{fig:traj_multiseed}
+\end{figure}
+
+表~\ref{tab:multiseed_detail} 显示，Vanilla GAN 对随机种子高度敏感：seed=42 时 MNIST-FD 为 58.62，seed=2026 时升至 94.74，标准差达 18.13；相比之下，DCGAN 与 cGAN 的标准差均低于 2.40。结合图~\ref{fig:class_div}，进一步统计 5,000 张生成样本的 0--9 类别预测计数，以及逐类特征两两均方根距离（RMS）相对真实集的比值，可以看到更具体的分布差异：
+
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+  \item \textbf{无条件模型的轻微类别偏好：}理想均匀分布下每类应为 500 张。Vanilla GAN 明显偏向笔画较简单的数字 1（746 张）和 3（729 张），对结构相对复杂的 8（328 张）和 5（368 张）则采样不足；DCGAN 同样在数字 3（739 张）上偏多、在数字 5（313 张）上偏少。cGAN 由于显式均衡地指定了条件标签，绝大多数类别的生成数量接近 500 张，仅数字 5（452 张）与数字 3（550 张）出现约 50 张的反向偏移。针对这一现象，第 3.2 节将进一步开展双评测器分歧审计。
+  \item \textbf{类内特征扩散度的跨架构反转：}如图~\ref{fig:class_div}(b) 所示，DCGAN 在全部 10 个数字上的类内 RMS 相对真实集比值均高于 1.0（范围 1.03--1.40，其中数字 1 和 3 最高）。这一方面对应较宽的书写形态覆盖，另一方面也混入了边缘噪声引起的特征发散。相比之下，cGAN 的比值大多分布在 0.82--1.03 之间（数字 6、7、9 略低于 0.90），可见条件约束使单类笔迹更集中规整，同时也略微压缩了类内书写差异。
+\end{itemize}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{12_class_dist_and_diversity.pdf}
+  \caption{(a) 三类 GAN 在 5,000 张生成样本中的 0--9 预测类别计数分布；(b) 按预测类分组的 128 维特征两两 RMS 距离相对真实测试集比值热力图。}
+  \label{fig:class_div}
+\end{figure}
+
+\subsection{外部 Inception-v3 FID、Precision/Recall 与记忆化审计}
+
+自训 MNIST 分类器虽对笔画特征敏感，但与生成任务同源。为引入不依赖自训权重的外部评估，\texttt{extensions\_v3} 调用 \texttt{pytorch-fid 0.3.0} 中的预训练 Inception-v3（pool3 层 2048 维特征），将灰度图复制为三通道并双线性插值至 $299\times 299$，在全部 10,000 张真实测试图与 10,000 张固定种子生成图上计算标准外部 FID。同时，基于 $k=3$ 近邻流形球分别评估样本保真度（Precision）与分布覆盖度（Recall）~\cite{kynkaanniemi2019improved}。此外，对比实验还包含三类模型接入旁路 EMA（第 10 轮起记录，衰减率 0.999）并以独立噪声（seed=20042，10,000 张）重校准 BN 后的结果，详见表~\ref{tab:external_fid_pr} 与图~\ref{fig:external_fid_pr}。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{外部预训练 Inception-v3（10k vs 10k，三种子均值 $\pm$ SD）下的 FID、Precision、Recall 与像素最近邻审计}
+  \label{tab:external_fid_pr}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{llrrrrr}
+    \toprule
+    模型 & 权重版本 & Inception FID $\downarrow$ & 校准 BN 普通 FID $\downarrow$ & Precision $\uparrow$ & Recall $\uparrow$ & 随机 32 图像素 NN RMSE \\
+    \midrule
+    Vanilla GAN & 普通 Baseline & $64.719 \pm 1.971$ & 不适用（无 BN） & $0.159 \pm 0.006$ & $0.098 \pm 0.029$ & $0.1757 \pm 0.0148$ \\
+    Vanilla GAN & EMA (0.999)   & $\mathbf{22.947 \pm 0.783}$ & 不适用（无 BN） & $0.381 \pm 0.016$ & $0.371 \pm 0.042$ & $0.1479 \pm 0.0120$ \\
+    \midrule
+    DCGAN       & 普通 Baseline & $11.388 \pm 0.636$ & $11.255 \pm 0.233$ & $0.361 \pm 0.033$ & $0.733 \pm 0.005$ & $0.1872 \pm 0.0055$ \\
+    DCGAN       & EMA + BN 校准 & $\mathbf{10.126 \pm 0.431}$ & — & $0.380 \pm 0.022$ & $0.735 \pm 0.002$ & $0.1859 \pm 0.0055$ \\
+    \midrule
+    cGAN        & 普通 Baseline &  $8.415 \pm 0.291$ &  $8.296 \pm 0.463$ & $0.521 \pm 0.016$ & $0.682 \pm 0.025$ & $0.1610 \pm 0.0046$ \\
+    cGAN        & EMA + BN 校准 &  $\mathbf{6.415 \pm 0.601}$ & — & $0.585 \pm 0.023$ & $0.699 \pm 0.018$ & $0.1592 \pm 0.0036$ \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{2pt}
+  {\footnotesize 注：对照 Lucic 等人~\cite{lucic2018gans} 在 MNIST 上经大规模超参搜索与早停得到的 NS-GAN FID $6.8\pm 0.5$，本实验无早停固定 50 轮 cGAN+EMA 达 6.415，DCGAN+EMA 达 10.126}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{03_external_fid_pr_ema.pdf}
+  \caption{(a) 外部预训练 Inception-v3 FID 在普通权重与 EMA 权重下的三种子对照；(b) Precision–Recall 流形平面上 EMA 带来的双维演化轨迹。}
+  \label{fig:external_fid_pr}
+\end{figure}
+
+外部流形指标反映出两点主要结论。第一，\textbf{EMA 显著改善了 Vanilla GAN 的生成质量}：其 Inception FID 从 64.719 降至 22.947（降幅 64.5\%），Precision（$0.159\rightarrow 0.381$）与 Recall（$0.098\rightarrow 0.371$）也同步提高。这表明全连接生成器在训练后期存在明显的梯度震荡，滑动平均平滑参数波动后，同时恢复了样本清晰度与分布覆盖度；不过，Vanilla+EMA 仍明显落后于普通 DCGAN（11.388）。第二，\textbf{Precision 与 Recall 的表现与前文 RMS 统计一致}：cGAN+EMA 取得了最高的 Precision（0.585）与最低的 FID（6.415），而 DCGAN 的 Recall（0.735）稳定高于 cGAN 约 3.6 个百分点，说明无条件卷积结构在流形覆盖宽度上更具优势。
+
+为排查生成器是否通过记忆训练集来压低 FID，我们在 128 维 CNN 特征空间（5,000 张全量）与归一化像素空间（固定种子 31042，随机抽取 32 张 $\times$ 3 种子，与全部 60,000 张训练样本比对）开展了最近邻审计（图~\ref{fig:nn_audit}、图~\ref{fig:vanilla_ema_nn}）。结果显示，特征空间中三类模型到训练集的平均最近邻距离（9.549--13.062）均大于真实测试集到训练集的基线（9.178）；像素空间中全部 6 组模型的精确像素重合数均为 0/96。图~\ref{fig:vanilla_ema_nn} 对比了 Vanilla+EMA 随机抽取的 32 张生成图及其像素 L2 最近邻训练图，可见生成笔迹与最近邻在倾斜角、闭合度及笔画粗细上均有明显差异，未出现直接复制训练样本的现象。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{14_nearest_neighbor_audit.pdf}
+  \caption{(a) 5,000 张生成图到 60,000 训练集在 128 维 CNN 特征空间的平均最近邻距离（虚线为真实测试集参考 9.178）；(b) 随机 32 张样本在像素空间的 L2 最近邻 RMSE。}
+  \label{fig:nn_audit}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.50\linewidth]{fig_vanilla_ema_nn.png}
+  \caption{Vanilla GAN + EMA（seed=42）无筛选随机 32 张生成图及其在 60,000 张 MNIST 训练集中的像素 L2 最近邻成对展示（每对左为生成图，右为最近邻训练图）。}
+  \label{fig:vanilla_ema_nn}
+\end{figure}
+\FloatBarrier
+
+% ==================== 3. 训练稳定化消融、评测器审计与潜空间机理 ====================
+\section{训练稳定化消融、评测器分歧审计与潜空间机理分析}
+
+\subsection{三组同轨迹配对实验对照}
+
+为评估常见 GAN 训练技巧在本基准上的实际效果，我们设计了三组同轨迹配对实验（图~\ref{fig:paired_lr}、表~\ref{tab:ema_paired}）：
+
+\begin{enumerate}[leftmargin=2em,itemsep=2pt,topsep=2pt]
+	\item \textbf{DCGAN 单侧标签平滑（0.9）：}~\cite{salimans2016improved} 仅将判别器的真实标签从 1.0 调整为 0.9，生成器目标保持 1.0。三个种子（42/2026/3407）的配对 A 空间 FD 差值分别为 $-0.254$、$+3.448$ 和 $-2.600$，均值为 $+0.198\pm 3.050$。由于跨种子变化方向不一致，不建议将其作为默认配置。
+	\item \textbf{EMA 与 BN 重校准的效应剥离：}~\cite{yaz2018unusual} 为避免将 BN 统计量刷新的收益误归因于 EMA，我们对同一训练轨迹的普通权重也施加完全相同的独立噪声 BN 重校准（seed=20042，10,000 张），再将“普通/校准 BN”与“EMA/校准 BN”配对求差（表~\ref{tab:ema_paired}）。在自训 A/B 空间中，Vanilla GAN 三个种子均大幅受益（A 空间 $-21.04$，B 空间 $-45.03$），而 DCGAN 与 cGAN 的差值接近零且 A/B 方向相反；但在外部 Inception-v3 空间（表~\ref{tab:external_fid_pr}），剥离 BN 校准后 DCGAN（$11.255\rightarrow 10.126$）与 cGAN（$8.296\rightarrow 6.415$）同样呈现一致的小幅下降。这表明 EMA 对卷积模型的提升幅度虽不及 MLP，但在外部视觉特征上仍具稳定的正向增益。
+	\item \textbf{DCGAN 判别器学习率三档对照：}固定 $lr_G=2\times 10^{-4}$，对比 $lr_D\in\{1\times 10^{-4},2\times 10^{-4},4\times 10^{-4}\}$（图~\ref{fig:paired_lr}(b)）。将 $lr_D$ 降至 $1\times 10^{-4}$ 后，A/B 空间指标同步恶化（A：$44.99\rightarrow 48.30$；B：$68.93\rightarrow 71.98$）；升至 $4\times 10^{-4}$ 时，A 空间微降 0.64，但 B 空间反升 0.88，外部 Inception FID 也略升至 $11.590\pm 0.869$。综合来看，维持 $2\times 10^{-4}$ 的等学习率最为稳妥。
+\end{enumerate}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{同轨迹配对下的 EMA 效应剥离}
+  \label{tab:ema_paired}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{llrrrr}
+    \toprule
+    评测空间 & 模型 & 普通/校准 BN FD $\downarrow$ & EMA/校准 BN FD $\downarrow$ & 配对差值 (EMA $-$ 普通) $\downarrow$ & 降低种子数 \\
+    \midrule
+    主评测器 A (128D) & Vanilla GAN（无 BN） & $77.604 \pm 18.131$ & $56.561 \pm 4.675$ & $\mathbf{-21.043 \pm 20.017}$ & 3/3 \\
+    主评测器 A (128D) & DCGAN & $44.920 \pm 2.655$  & $45.529 \pm 3.267$ & $+0.609 \pm 1.146$ & 1/3 \\
+    主评测器 A (128D) & cGAN  & $26.368 \pm 1.570$  & $25.902 \pm 0.532$ & $-0.466 \pm 1.261$ & 2/3 \\
+    \midrule
+    诊断评测器 B (128D) & Vanilla GAN（无 BN） & $103.553 \pm 18.621$ & $58.519 \pm 4.954$ & $\mathbf{-45.034 \pm 18.728}$ & 3/3 \\
+    诊断评测器 B (128D) & DCGAN & $68.766 \pm 1.501$  & $68.579 \pm 2.497$ & $-0.187 \pm 1.116$ & 2/3 \\
+    诊断评测器 B (128D) & cGAN  & $29.092 \pm 3.223$  & $29.645 \pm 1.107$ & $+0.553 \pm 2.184$ & 1/3 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{13_paired_ablations_and_lr.pdf}
+  \caption{(a) DCGAN 单侧标签平滑（0.95）与三类 GAN 旁路 EMA 在 A/B 双评测器下的三种子配对差值；(b) DCGAN 判别器学习率三档、BN 校准与 EMA 的交叉对照曲线。}
+  \label{fig:paired_lr}
+\end{figure}
+
+\subsection{因子对照与奇异值审计}
+
+现有研究常将谱归一化（Spectral Normalization, SN）~\cite{miyato2018spectral} 与双时间尺度更新（TTUR，$lr_G=1\times 10^{-4}, lr_D=4\times 10^{-4}$）~\cite{heusel2017gans} 结合使用。为验证两者在当前 DCGAN 配置（保留 BN、BCE 损失及 50 轮训练）下的实际效果，我们在 3 个随机种子上开展了完整的 $2\times 2$ 因子对照实验，包含 9 次新训练与 3 次基准复用，结果见表~\ref{tab:sn_factorial} 与图~\ref{fig:sn_svd}。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{DCGAN 谱归一化（SN）与学习率策略的外部 Inception 评测结果及逐种子交互项（三种子均值 $\pm$ SD）}
+  \label{tab:sn_factorial}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{llrrrr}
+    \toprule
+    谱归一化 (SN) & 学习率策略 ($lr_G / lr_D$) & Inception FID $\downarrow$ & Precision $\uparrow$ & Recall $\uparrow$ & 相对等 LR 基准变化 \\
+    \midrule
+    无 SN & 等学习率 ($2\times 10^{-4} / 2\times 10^{-4}$) & $\mathbf{11.388 \pm 0.636}$ & $\mathbf{0.361 \pm 0.033}$ & $0.733 \pm 0.005$ & 0.000 \\
+    无 SN & 仅调大 $D$ ($2\times 10^{-4} / 4\times 10^{-4}$) & $11.590 \pm 0.869$ & $0.341 \pm 0.012$ & $\mathbf{0.744 \pm 0.012}$ & $+0.202$ \\
+    无 SN & TTUR 候选 ($1\times 10^{-4} / 4\times 10^{-4}$) & $17.491 \pm 1.026$ & $0.244 \pm 0.023$ & $0.679 \pm 0.009$ & $+6.103$ \\
+    有 SN & 等学习率 ($2\times 10^{-4} / 2\times 10^{-4}$) & $13.935 \pm 0.661$ & $0.316 \pm 0.013$ & $0.721 \pm 0.007$ & $+2.547$ \\
+    有 SN & TTUR 候选 ($1\times 10^{-4} / 4\times 10^{-4}$) & $17.765 \pm 2.032$ & $0.256 \pm 0.036$ & $0.674 \pm 0.016$ & $+6.378$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{04_sn_ttur_and_svd.pdf}
+  \caption{(a) DCGAN 在五组 SN 与学习率配置下的外部 Inception FID 对照；(b) 判别器三层卷积展开核矩阵的 CPU/float64 精确最大奇异值审计。}
+  \label{fig:sn_svd}
+\end{figure}
+
+针对上述阴性结果，我们进一步分析了其成因。首先，在 CPU/float64 精度下对全部 18 个施加 SN 的卷积核展开矩阵进行精确 SVD 审计（图~\ref{fig:sn_svd}(b)）：未加 SN 时，\texttt{D.conv2} 与 \texttt{D.conv3} 的最大奇异值分别达到 4.45 与 6.29；施加 SN 后，全部 18 个矩阵的最大奇异值均被约束在 $1.000000\text{--}1.005225$ 之间，排除了实现失效的可能。其次，对比表~\ref{tab:sn_factorial} 第二行与第三行可见，单独将 $lr_D$ 增至 $4\times 10^{-4}$ 对性能影响甚微（FID 11.59），导致 TTUR 的 FID 升至 17.49 的主要原因在于 $lr_G$ 减半至 $1\times 10^{-4}$，使生成器在 50 轮的固定预算内欠收敛。此外，在保留 BN 的浅层 BCE 判别器中，SN 无法构成整体的 1-Lipschitz 界，反而因限制判别器梯度幅值拖慢了前 50 轮的收敛。尽管三个种子上的交互项 $\mathrm{FID}(\text{SN,TTUR})-\mathrm{FID}(\text{SN,等LR})-\mathrm{FID}(\text{无SN,TTUR})+\mathrm{FID}(\text{无SN,等LR})$ 均为负值（$-4.163$、$-2.065$、$-0.590$，均值 $-2.273\pm 1.796$），但该组合的最终 FID（17.765）仍明显差于原基准（11.388）。
+
+\subsection{cGAN异常的双评测器复核}
+
+基础实验中，cGAN 在 5,000 张指定样本上的总体条件准确率达 98.58\%，但在混淆矩阵（图~\ref{fig:cgan_ab}(a)）中，数字 5 的准确率仅为 90.40\%，其中 47 张指定为 5 的样本被主评测器 A 误判为 3。
+
+我们将这 47 张样本全量拼图审阅（图~\ref{fig:five_to_three}），并使用独立训练的分类器 B（测试准确率 99.21\%）进行复核。结果显示，47 张样本中有 \textbf{45 张}（95.74\%）被分类器 B 重新判为 5，仅 2 张仍判为 3；在全量 5,000 张生成图上，分类器 B 的总体一致率升至 99.42\%，数字 5 的一致率达 99.60\%（图~\ref{fig:cgan_ab}(b)）。进一步对照两套分类器在真实 MNIST 测试集上的误差分布可以确认，评测器 A 在真实测试集数字 5 上的准确率仅为 95.29\%，有 38/892（4.26\%）的真实手写 5 被错判为 3；而评测器 B 在该类别上的准确率达 99.44\%，$5\rightarrow 3$ 误判仅 3/892（0.34\%）。因此，绝大部分所谓“条件失败”源于评测器 A 自身的决策边界偏差，而非 cGAN 未服从条件标签。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{05_cgan_confusion_and_ab_audit.pdf}
+  \caption{(a) cGAN（seed=42）条件混淆矩阵（行归一化 \%）；(b) 主评测器 A 与独立评测器 B 在真实测试集与生成集数字 5 上的一致率对比。}
+  \label{fig:cgan_ab}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{fig_five_to_three_all.png}
+  \caption{评测器 A 判定为“指定 5 却预测 3”的全部 47 张无筛选样本（标题中 \texttt{B} 为独立分类器 B 的预测标签，\texttt{\#} 为全局索引；其中 45 张在 B 下判回 5）。}
+  \label{fig:five_to_three}
+\end{figure}
+
+\subsection{条件控制解耦、形态一致性与潜空间插值几何}
+
+图~\ref{fig:cond_interp} 并排展示了 cGAN 的条件控制矩阵（同行固定同一噪声 $z$，同列固定标签 0--9）与 DCGAN 的 8 步线性插值。从视觉上看，cGAN 同一行的 10 个数字具有相近的笔画粗细与倾斜角。为定量验证这一现象，我们在 3 个训练种子上各生成 2,000 组 $\times$ 10 类样本，提取前景墨迹占比（\texttt{ink\_occupancy}）、软墨量均值（\texttt{soft\_ink\_mean}）与二阶中心矩剪切角（$\arctan(\mu_{xy}/\mu_{yy})$）。计算时先减去各类数字自身的形态均值，以消除数字间的固有差异（如 1 较 8 更细），再统计固定 $z$ 组内的残差方差，并与列内 200 次随机置换及独立采样的方差求比值（表~\ref{tab:morph_consistency}、图~\ref{fig:morph_slerp}(a)）。
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[t]{0.39\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig_cgan_condition_control.png}
+    \caption{cGAN 条件控制网格（同行同 $z$，同列同标签 0--9）}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.39\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig_dcgan_interpolation.png}
+    \caption{DCGAN 潜空间 8 步线性插值（每行一对独立端点）}
+  \end{subfigure}
+  \caption{cGAN 条件控制与无条件 DCGAN 潜空间连续过渡展示。}
+  \label{fig:cond_interp}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{cGAN 去类别均值后的跨数字形态一致性定量检验（每种子 2,000 组 $\times$ 10 类，比值 $<1$ 表示固定 $z$ 更一致）}
+  \label{tab:morph_consistency}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lrrrrr}
+    \toprule
+    形态指标 & seed=42 (固定/打乱) & seed=2026 (固定/打乱) & seed=3407 (固定/打乱) & 三种子均值 $\pm$ SD & 置换下尾 $p$ 值 \\
+    \midrule
+    前景墨迹占比 (\texttt{ink\_occupancy}) & 0.143 & 0.157 & 0.161 & $0.154 \pm 0.009$ & 0.0050 (3/3) \\
+    软墨量均值 (\texttt{soft\_ink\_mean}) & 0.135 & 0.147 & 0.150 & $0.144 \pm 0.008$ & 0.0050 (3/3) \\
+    二阶矩剪切角 (\texttt{shear\_angle}) & 0.165 & 0.177 & 0.167 & $0.170 \pm 0.007$ & 0.0050 (3/3) \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{06_morphology_and_slerp.pdf}
+  \caption{(a) cGAN 去类别均值后的跨数字形态残差方差比（$p=0.005$）；(b) DCGAN 16 步插值下 Lerp 半径坍缩与半径插值 Slerp 的范数及分类器置信度对比。}
+  \label{fig:morph_slerp}
+\end{figure}
+
+结果显示，三个指标的组内残差方差均降至随机基线的 14\%--17\%，置换检验下尾 $p$ 值全部达到 200 次置换的下限 0.0050。这表明 cGAN 在潜变量 $z$ 中自发学得了跨类别共享的书写风格因子，尽管这尚不等同于完全的语义解耦。
+
+在潜空间插值几何方面，我们对 DCGAN 与 cGAN 各 3 个种子分别采样 128 对独立的 100 维高斯端点，对比 16 步线性插值（Lerp）与球面大圆方向结合端点半径线性插值（Slerp）。图~\ref{fig:morph_slerp}(b) 直观呈现了高维高斯分布的“肥皂泡”效应：两个独立端点的欧氏范数均位于典型半径 $\sqrt{100}\approx 10$ 附近，Lerp 中点范数回落至 $\sqrt{50}\approx 7.1$，而 Slerp 始终保持在 10 左右。然而，这一范数修正并未转化为更高的分类器置信度：在中间 14 帧上，Slerp 相对 Lerp 的评测器 A 最大预测概率反而略低（DCGAN $-0.29\pm 0.04$ pp，cGAN $-0.22\pm 0.12$ pp；评测器 B 为 $-0.05$ pp 与 $-0.13$ pp）。可见，对于 $28\times 28$ 灰度数字任务，生成器对中等程度的半径收缩已具备足够容忍度，不宜先验假设 Slerp 在所有生成任务上均优于 Lerp。
+\FloatBarrier
+
+% ==================== 4. 神经图像风格迁移：消融、正则化与双范式闭环 ====================
+\section{神经图像风格迁移}
+
+\subsection{Gatys 优化定义、权重扫描与特征层消融}
+
+风格迁移基础实验采用 Gatys 等人~\cite{gatys2015neural}的迭代优化范式：加载 ImageNet 官方预训练 VGG19 并冻结全部参数，将 \texttt{MaxPool2d} 替换为 \texttt{AvgPool2d} 以避免池化位置跳变引起的梯度毛刺，所有 \texttt{ReLU} 设为非原位。输入内容图与风格图分别保持原宽高比将长边缩放到 512 像素，从内容图初始化，使用 L-BFGS（每次外层更新 \texttt{max\_iter=1}，配 \texttt{strong\_wolfe} 线搜索）执行 300 次外层更新，每次更新后投影回 $[0,1]$。设特征图 $F^{(\ell)}\in\mathbb{R}^{C_\ell\times H_\ell W_\ell}$，其归一化 Gram 矩阵与带全变差（TV）正则的总目标分别为：
+\begin{equation}
+	\begin{aligned}
+		G^{(\ell)}_{ij} &= \frac{1}{C_\ell H_\ell W_\ell}\sum_{k=1}^{H_\ell W_\ell} F^{(\ell)}_{ik} F^{(\ell)}_{jk}, \\
+		\mathcal{L}_{\text{total}}(I) &= \alpha \|F^{(c)}(I)-F^{(c)}(I_c)\|_2^2 + \frac{\beta}{|S|}\sum_{\ell\in S}\|G^{(\ell)}(I)-G^{(\ell)}(I_s)\|_F^2 + \gamma\,\mathrm{TV}(I)
+	\end{aligned}
+	\label{eq:style_full}
+\end{equation}
+其中内容层固定为 \texttt{conv4\_2}（ReLU 前输出），全层风格集合 $S=\{\texttt{conv1\_1},\texttt{conv2\_1},\texttt{conv3\_1},\texttt{conv4\_1},\texttt{conv5\_1}\}$，$\alpha=1$，$\mathrm{TV}(I)$ 为水平与垂直一阶差分绝对值均值之和。图~\ref{fig:style_triptych} 为舞者/Picasso 默认基准三联图，表~\ref{tab:style_ablation} 与图~\ref{fig:style_base} 给出四档风格权重扫描（$\beta\in\{10^4,10^5,10^6,10^7\}$）与浅、全、深三组特征层消融的定量与视觉结果。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.94\linewidth]{fig_style_triptych.png}
+  \caption{Gatys VGG19 基准风格迁移三联图（左：舞者内容图；中：Picasso 风格参考图；右：全层 $\beta=10^6$、300 步 L-BFGS 迁移结果）。}
+  \label{fig:style_triptych}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Gatys VGG19 风格迁移权重扫描与特征层消融定量汇总（舞者 $\times$ Picasso，300 步 L-BFGS）}
+  \label{tab:style_ablation}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{llrrrr}
+    \toprule
+    实验设置 & 风格层集合 $S$ & 风格权重 $\beta$ & 最终内容损失 & 最终风格损失 & 耗时 (秒) / closure 次数 \\
+    \midrule
+    \texttt{beta\_1e4} & 全层 (\texttt{conv1\_1..5\_1}) & $10^4$ & 0.003589 & $1.485\times 10^{-6}$ & 37.8 / 603 \\
+    \texttt{beta\_1e5} & 全层 (\texttt{conv1\_1..5\_1}) & $10^5$ & 0.036646 & $4.699\times 10^{-7}$ & 37.4 / 603 \\
+    \texttt{beta\_1e6} (基准) & 全层 (\texttt{conv1\_1..5\_1}) & $10^6$ & 0.131730 & $8.102\times 10^{-8}$ & 37.6 / 604 \\
+    \texttt{beta\_1e7} & 全层 (\texttt{conv1\_1..5\_1}) & $10^7$ & 0.349010 & $1.509\times 10^{-8}$ & 37.7 / 606 \\
+    \midrule
+    \texttt{shallow}   & 浅层 (\texttt{conv1\_1, 2\_1}) & $10^6$ & 0.009316 & $4.140\times 10^{-9}$ & 30.6 / 605 \\
+    \texttt{deep}      & 深层 (\texttt{conv4\_1, 5\_1}) & $10^6$ & 0.156930 & $9.746\times 10^{-8}$ & 36.7 / 698 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[t]{0.95\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig_style_weight_scan.png}
+    \caption{全层风格约束下 $\beta\in\{10^4,10^5,10^6,10^7\}$ 的内容保真与笔触强度权衡}
+  \end{subfigure}\\[6pt]
+  \begin{subfigure}[t]{0.95\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig_style_layer_ablation.png}
+    \caption{固定 $\beta=10^6$ 下的风格特征层消融：浅层（局部纹理色粒）vs 全层 vs 深层（大块面色域重组）}
+  \end{subfigure}
+  \caption{Gatys VGG19 风格迁移超参数扫描与特征层级消融实图对比。}
+  \label{fig:style_base}
+\end{figure}
+
+当 $\beta$ 从 $10^4$ 跨 3 个数量级拉到 $10^7$ 时，风格损失压缩近百倍，内容损失同步放大约 97 倍：$\beta=10^4$ 仅在原图上添了一层轻微色偏，$\beta=10^6$ 在主体姿态轮廓与立体主义几何块面间最平衡，$\beta=10^7$ 则开始瓦解舞者肢体轮廓。特征层消融直观印证了 CNN 感受野的层次分工：浅层 Gram 只捕捉局部高频笔触与细碎色彩颗粒，几乎不改动主体结构；深层 Gram 感受野覆盖大块区域，把风格图的宏观构图与色域块面强行覆盖到原图上，且由于不同层集合损失定义不同，不可仅凭风格损失绝对值给浅、深层排名。
+
+\subsection{多素材泛化、正则与初始化对照}
+
+单对示例图调出的好参数并不自动泛化到其他题材。我们在 \texttt{extensions\_v1} 中以 3 张内容图（舞者、宇航员、咖啡）$\times$ 3 张风格图（Picasso、Mosaic、Candy）构建 9 组迁移矩阵（固定 $\alpha=1,\beta=10^6$ 不逐图调参，图~\ref{fig:style_matrix} 与图~\ref{fig:style_matrix_iso}(a)）。可以看到，同一套权重在不同组合上共同目标跨度从 0.21（舞者/Picasso）一直拉到 5.51（舞者/Candy）：Mosaic 的硬质嵌片在宇航员头盔与咖啡杯壁上会形成明显几何网格，Candy 的高饱和色块则大幅改写了暗部色调。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.88\linewidth]{fig_style_matrix_3x3.png}
+  \caption{固定 $\alpha=1,\beta=10^6$下的 3 内容 $\times$ 3 风格迁移泛化矩阵。}
+  \label{fig:style_matrix}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{15_style_matrix_and_isotime.pdf}
+  \caption{(a) 3$\times$3 风格矩阵的共同目标 $L_c+10^6 L_s$ 分布热力图；(b) 三对代表素材在等时间（isotime）配对下多尺度相对单尺度的共同目标变化率}
+  \label{fig:style_matrix_iso}
+\end{figure}
+
+针对迭代优化容易引入的高频像素噪点，我们在三对代表素材上系统测试了固定 TV（$\gamma\in\{0,0.1,1.0\}$，图~\ref{fig:tv_visual}）与按初始损失占比定标的相对 TV（$\gamma_{\text{eff}}=f\cdot L_{\text{primary}}^{(0)}/(\mathrm{TV}^{(0)}+\varepsilon)$，$f\in\{1\%,10\%\}$，表~\ref{tab:rel_tv}），同时在舞者/Picasso 上对比了内容图初始化与 3 个随机种子白噪声初始化（图~\ref{fig:tv_init}）。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{fig_style_tv_multiscale.png}
+  \caption{三对代表素材在 512 控制（$\gamma=0$）、固定 TV（$\gamma=0.1/1.0$）与 256$\rightarrow$512 多尺度下的实际视觉效果对比。}
+  \label{fig:tv_visual}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{相对 TV（按初始损失 1\% / 10\% 定标）在三对素材上的优化末期失衡现象定量记录}
+  \label{tab:rel_tv}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lrrrrr}
+    \toprule
+    素材组合 & 初始占比目标 $f$ & 有效权重 $\gamma_{\text{eff}}$ & 最终像素 TV & 最终共同目标 & 末期 $\gamma_{\text{eff}}\cdot\mathrm{TV}$ / 主损失 \\
+    \midrule
+    舞者 $\times$ Picasso &  1\% / 10\% &   3.93 / 39.31  & 0.0303 / 0.0234 & 0.233 / 0.402  & 0.51$\times$ / 2.29$\times$ \\
+    宇航员 $\times$ Mosaic &  1\% / 10\% & 115.6 / 1156.0  & 0.1093 / 0.0946 & 4.804 / 17.200 & 2.63$\times$ / 6.36$\times$ \\
+    咖啡 $\times$ Candy   &  1\% / 10\% &  31.4 / 314.0   & 0.0896 / 0.0639 & 4.424 / 9.556  & 0.64$\times$ / 2.10$\times$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{08_style_tv_and_init.pdf}
+  \caption{(a) 固定 TV（$\gamma=0.1/1.0$）与相对 TV（初始 1\%）相对无 TV 基准的全变差降幅；(b) 舞者/Picasso 内容初始化与三随机种子白噪声初始化的 300 步收敛曲线。}
+  \label{fig:tv_init}
+\end{figure}
+
+对比表~\ref{tab:rel_tv} 与图~\ref{fig:tv_init} 可以总结出两点实验结论。首先，固定 $\gamma=1.0$ 可在三对素材上将高频噪声降低 8\%--32\%，同时几乎不增加主目标损失，适合作为可选的平滑配置。相比之下，按初始占比定标的相对 TV 方案在优化过程中容易失衡：由于主损失在 300 步内会下降 1--2 个数量级，固定的 $\gamma_{\text{eff}}$ 在后期会升至主损失的 2.1--6.36 倍，不仅造成图像过度平滑，还将运行耗时增至 1.01--2.90 倍。其次，在 300 步迭代预算下，内容图初始化的最终内容损失（0.1329）与风格损失（$8.13\times 10^{-8}$）均低于三组白噪声初始化（$0.1772\pm 0.0045$ 与 $9.47\times 10^{-8}$），表明从内容图初始化兼具更快的收敛速度与更好的结构保持能力。
+
+\subsection{等时间多尺度、前馈 AdaIN 对照与经验 Pareto }
+
+在 \texttt{extensions\_v2} 里，256$\rightarrow$512 两阶段多尺度（各 150 步）比直接跑 300 步 512 省了 36\%--45\% 时间，但共同目标略高 6\%--11\%。为了做真正公平的效率裁决，\texttt{extensions\_v3} 建立了严格等时间（isotime）闭环：每对素材串行跑 3 次多尺度，再用每次实际墙钟预算给单尺度 512 在线停步（时间误差控制在 $+0.16\%\text{--}+0.67\%$）。同时引入预训练前馈网络 AdaIN~\cite{huang2017arbitrary}（\texttt{naoto0804/pytorch-AdaIN} 匹配 normalized-VGG 编码器与解码器，默认强度 1.0，每对预热 3 次后同步计时 30 次取中位数与 P10/P90），统一保存为 8-bit PNG 后在同一 512 VGG 评估器上核算（表~\ref{tab:style_paradigm}、图~\ref{fig:style_pareto}、图~\ref{fig:paradigm_visual}）。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{优化式 Gatys（全步/多尺度/等时间）与前馈式 AdaIN 的跨范式统一评估对比}
+  \label{tab:style_paradigm}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{llrrrr}
+    \toprule
+    素材组合 & 迁移方法 & 端到端耗时 (秒) & 相对全步加速比 & 共同内容损失 $\downarrow$ & 共同风格损失 $\downarrow$ \\
+    \midrule
+    \multirow{4}{*}{舞者 $\times$ Picasso}
+      & Gatys 512 (300 步)    & 33.342 & 1.0$\times$ & 0.13289 & $8.128\times 10^{-8}$ \\
+      & 多尺度 256$\rightarrow$512 & 22.770 & 1.46$\times$ & 0.15379 & $8.458\times 10^{-8}$ \\
+      & 等时间 512 单尺度 (200 步) & 22.843 & 1.46$\times$ & 0.13732 & $8.351\times 10^{-8}$ \\
+      & AdaIN 前馈 (P10/中位/P90) & \textbf{0.0465} (46.0--48.5 ms) & \textbf{717$\times$} & 1.71950 & $8.188\times 10^{-7}$ \\
+    \midrule
+    \multirow{4}{*}{宇航员 $\times$ Mosaic}
+      & Gatys 512 (300 步)    & 50.287 & 1.0$\times$ & 2.19780 & $7.898\times 10^{-7}$ \\
+      & 多尺度 256$\rightarrow$512 & 27.358 & 1.84$\times$ & 2.46590 & $7.144\times 10^{-7}$ \\
+      & 等时间 512 单尺度 (170 步) & 27.533 & 1.83$\times$ & 2.38000 & $9.253\times 10^{-7}$ \\
+      & AdaIN 前馈 (P10/中位/P90) & \textbf{0.0453} (44.2--50.2 ms) & \textbf{1110$\times$} & 8.26560 & $9.525\times 10^{-5}$ \\
+    \midrule
+    \multirow{4}{*}{咖啡 $\times$ Candy}
+      & Gatys 512 (300 步)    & 33.348 & 1.0$\times$ & 2.43760 & $1.474\times 10^{-6}$ \\
+      & 多尺度 256$\rightarrow$512 & 20.886 & 1.60$\times$ & 2.87100 & $1.433\times 10^{-6}$ \\
+      & 等时间 512 单尺度 (186 步) & 20.982 & 1.59$\times$ & 2.61790 & $1.578\times 10^{-6}$ \\
+      & AdaIN 前馈 (P10/中位/P90) & \textbf{0.0470} (45.7--50.1 ms) & \textbf{709$\times$} & 6.95210 & $4.852\times 10^{-5}$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{07_style_pareto_and_speed.pdf}
+  \caption{(a) 舞者/Picasso 上 Gatys $\beta$ 扫描、多尺度、等时间与 AdaIN 多强度的经验 Pareto 内容–风格取舍；(b) 三对素材下优化范式与前馈 AdaIN 的单张推理延迟对比（对数坐标）。}
+  \label{fig:style_pareto}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{fig_style_paradigm_comparison.png}
+  \caption{三对代表素材在 Gatys 512 全步、多尺度 256$\rightarrow$512、等时间 512 单尺度与前馈 AdaIN 下的实际迁移视觉对比。}
+  \label{fig:paradigm_visual}
+\end{figure}
+
+由图~\ref{fig:style_matrix_iso}(b)、图~\ref{fig:style_pareto} 与图~\ref{fig:paradigm_visual} 可知，等时间条件下多尺度策略并非普遍占优：其仅在结构复杂、纹理锐利的宇航员/Mosaic 组合上 3/3 次优于单尺度（共同目标降低 $3.89\pm 0.11\%$），而在舞者/Picasso 与咖啡/Candy 上均弱于等时间单尺度（目标值分别高出 $+7.85\%$ 与 $+2.55\%$）。在跨范式对比中，AdaIN 单次前向耗时稳定在 45.3--47.0 ms，较迭代优化提速 709--1110 倍，适合实时预览；但其在共同 VGG 指标上显著高于 Gatys，一方面源于单次前馈映射的表达折中，另一方面也因为该指标本身即为 Gatys 的直接优化目标，视觉上笔触细节亦略逊于 300 步迭代结果。此外，在 $\beta\in[10^3,10^7]$ 的经验 Pareto 扫描中，$\beta=10^5$ 曾出现一次 348.97 秒的异常耗时，但其 closure 调用次数仍为 603；同配置下 3 次复测耗时均为 $31.96\pm 0.39$ 秒，且生成结果与原图 3/3 逐像素一致。敏感性分析证实，该偶发环境抖动不影响三维非支配点集合。
+\FloatBarrier
+
+% ==================== 5. 真实人像跨范式拓展（portrait_styles_v1 + portrait_imagegen_v1） ====================
+\section{人像跨范式风格拓展}
+
+前文在标准素材上验证了优化式 Gatys 与前馈式 AdaIN，但将传统神经风格迁移直接应用于高分辨率人像照片时，仍面临两方面局限：第一，Gatys 与 AdaIN 均需同时输入内容图与风格参考图，无法直接依据“水彩”“铅笔素描”或“赛博朋克”等文本描述生成对应风格；第二，基于浅层 Gram 矩阵或通道均值/方差对齐的方法主要迁移参考图的色彩与局部纹理，一旦提高风格权重，马赛克或抽象色块往往会破坏人脸五官结构与皮肤质感。
+
+为对比经典神经风格迁移与现代多模态语义重绘在真实人像上的效果差异，本工程将两类人像实验结果分别归档保存：
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+	\item \textbf{前馈 AdaIN 人像三档强度小样：}直接复用前文预训练的 AdaIN 模型（长边缩放到 512，不重新训练），以 Picasso、Mosaic、Candy 为参考图，在强度 $\alpha\in\{0.25,\allowbreak 0.50,\allowbreak 0.75\}$ 下生成 9 张样本（图~\ref{fig:portrait_adain}）。除首张存在冷启动开销（665.8 ms）外，其余 8 张的单次前向耗时均稳定在 31.6--34.9 ms。
+	\item \textbf{内置 \texttt{image\_gen} 九风格语义重绘：}基于同一人像原图，采用“身份保持 、 风格变体（identity-preserve 、 style variants）”结构化提示词，逐张生成 9 种高分辨率（$1049\times 1500$）摄影、传统绘画与科幻风格图像。
+\end{itemize}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{18_portrait_adain_grid.png}
+  \caption{真实人像的经典前馈 AdaIN 风格迁移对比：左列为 Picasso、Mosaic、Candy 风格参考图，右三列依次为强度 0.25、0.50、0.75 输出及实测单张推理耗时。}
+  \label{fig:portrait_adain}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{16_portrait_imagegen_grid.png}
+  \caption{同一人像经内置 \texttt{image\_gen} 生成的九种高分辨率（$1049\times 1500$）语义重绘风格总览。}
+  \label{fig:portrait_imagegen}
+\end{figure}
+
+为了避免停留在纯主观观感评价，我们在统一 $350\times 500$ 尺度上计算了原图、9 张 AdaIN 小样与 9 张 \texttt{image\_gen} 重绘图的低层图像统计量（平均亮度、平均 HSV 饱和度、全变差 TV 笔触复杂度、红蓝暖度指数 $R-B$ 及相对原图的归一化像素 L1 偏离度，表~\ref{tab:portrait_stats}、图~\ref{fig:portrait_stats}）。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{人像原图与 \texttt{portrait\_imagegen\_v1} 九种高分辨率风格重绘的低层图像统计明细}
+  \label{tab:portrait_stats}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{llrrrrrr}
+    \toprule
+    风格名称 & 分辨率 & 平均亮度 & 平均饱和度 & 全变差 TV & 暖度 $(R-B)$ & 像素 L1 偏离 & 风格流派归类 \\
+    \midrule
+    原图基准 (\texttt{original.jpg}) & 原图 & 0.387 & 0.245 & 0.044 & $+0.087$ & 0.000 & 参考基准 \\
+    \midrule
+    01 自然人像摄影 & $1049\times 1500$ & 0.395 & 0.249 & 0.047 & $+0.107$ & 0.110 & 摄影写实类 \\
+    02 电影剧照     & $1049\times 1500$ & 0.223 & 0.293 & 0.034 & $+0.072$ & 0.182 & 摄影写实类 \\
+    03 商业杂志写真 & $1049\times 1500$ & 0.339 & 0.298 & 0.048 & $+0.112$ & 0.115 & 摄影写实类 \\
+    \midrule
+    04 水彩         & $1049\times 1499$ & 0.664 & 0.209 & 0.075 & $+0.103$ & 0.293 & 纸本彩绘类 \\
+    05 厚涂油画     & $1049\times 1499$ & 0.405 & 0.370 & 0.076 & $+0.180$ & 0.125 & 油彩厚涂类 \\
+    06 印象派       & $1049\times 1499$ & 0.502 & 0.297 & 0.062 & $+0.152$ & 0.157 & 油彩厚涂类 \\
+    07 铅笔素描     & $1049\times 1500$ & 0.510 & 0.090 & 0.071 & $+0.044$ & 0.171 & 单色纸本类 \\
+    08 水墨         & $1049\times 1500$ & 0.623 & 0.103 & 0.080 & $+0.060$ & 0.280 & 单色纸本类 \\
+    \midrule
+    09 赛博朋克     & $1049\times 1500$ & 0.224 & 0.441 & 0.045 & $-0.064$ & 0.178 & 科幻霓虹类 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{17_portrait_cross_paradigm_stats.pdf}
+  \caption{(a) 真实人像上 AdaIN（三风格 0.25$\rightarrow$0.75 轨迹）与 \texttt{image\_gen} 九风格的像素 L1 偏离 vs HSV 饱和度分布；(b) 九种重绘风格的全变差 TV 笔触复杂度与红蓝暖度对比。}
+  \label{fig:portrait_stats}
+\end{figure}
+
+综合对比图~\ref{fig:portrait_adain}、图~\ref{fig:portrait_imagegen} 与图~\ref{fig:portrait_stats} 可见，三类范式在人像任务上的能力边界较为清晰：
+\begin{enumerate}[leftmargin=2em,itemsep=2pt,topsep=2pt]
+	\item \textbf{AdaIN 强度变化呈单调线性偏移，高强度易损伤面部质感：}随着强度从 0.25 增至 0.75，Picasso、Mosaic、Candy 三条轨迹在图~\ref{fig:portrait_stats}(a) 中沿各自参考图色调单调偏离原图。其中，Mosaic 在 0.75 强度下的全变差（TV）升至 0.115（原图的 2.6 倍），密集嵌片纹理直接覆盖脸颊与眼部区域。因此，在实际人像处理中，AdaIN 通常需限制在 0.25--0.50 的保守区间。
+	\item \textbf{\texttt{image\_gen} 九种风格在低层统计空间中分为四类：}摄影写实类（自然人像、商业杂志、电影剧照）的像素偏离最小（L1 为 0.110--0.182），TV 接近原图（0.034--0.048）；其中电影剧照将整体亮度降至 0.223 并柔化暗部（TV 0.034），呈现胶片暗调。铅笔素描与水墨风格将平均饱和度降至 0.090--0.103，同时提高亮度以体现纸张留白（0.510--0.623），排线与干笔笔触使 TV 升至 0.071--0.080。厚涂油画具有最高暖度（$+0.180$）以及较高的饱和度与 TV（0.370 / 0.076）；赛博朋克则是唯一暖度为负（$-0.064$，以青蓝冷调为主）且饱和度最高（0.441）的风格。
+	\item \textbf{范式选择建议：}若追求严格可复现、可微可控的局部纹理对齐，应选用 Gatys；若面向毫秒级端侧实时滤镜，中低强度的 AdaIN 仍是轻量化首选；若需脱离参考图限制、实现跨画种语义重绘并保持面部自然光影，提示词驱动的多模态生成模型则更具优势。
+\end{enumerate}
+\FloatBarrier
+
+% ==================== 6. 提高部分：五维机理可视化 ====================
+\section{卷积核、特征分布、Grad-CAM 与遮挡重要性可视化}
+
+结合第 1 节图~\ref{fig:arch_unified} 的网络拓扑结构，本节从底层卷积核权重、中间层空间特征响应、高维特征 PCA 流形、梯度类激活映射（Grad-CAM）~\cite{selvaraju2017grad} 以及 $4\times 4$ 局部遮挡特征重要性五个方面分析模型的内部表征。可视化设置上需说明两点：首先，卷积核与特征图均按逐通道 min-max 归一化至 $[0,1]$，以突出空间滤波方向，不用于横向比较各通道的绝对幅值；其次，独立评测 CNN 的 Grad-CAM 与遮挡重要性反映的是数字分类依据，不能直接等同于 GAN 判别器的真假判别逻辑，因此我们同步提取了 DCGAN 与 cGAN 生成器及判别器首层的实际权重与前向响应。
+
+\subsection{卷积核与中间层空间特征图可视化}
+
+图~\ref{fig:kernels_feats} 上排采用统一的蓝橙发散色图（深蓝为负权重，暖橙为正权重），展示了评测 CNN 的 \texttt{conv1}（$3\times 3$）以及 DCGAN、cGAN 判别器首层作用于图像通道的 $4\times 4$ 卷积核（cGAN 已剔除 10 个条件 one-hot 通道）；下排为对应网络的前 16 通道空间特征响应。从结果看，评测 CNN 的 \texttt{conv1} 核主要表现为横、竖、斜向边缘及中心-周边拮抗滤波器；输入真实数字 0 时，\texttt{conv2} 各通道分别响应外圈左弧、右弧、顶底封口与中心空洞等局部结构。在 GAN 内部，DCGAN 生成器首层转置卷积（图~\ref{fig:kernels_feats}(e)）已在 $7\times 7$ 低分辨率网格上形成数字主体骨架与四周留白；cGAN 判别器首层（图~\ref{fig:kernels_feats}(f)）虽额外拼接了 10 个条件平面，其图像通道卷积核仍保留了局部边缘反差检测能力，并在 $14\times 14$ 特征图上提取出生成数字 0 的内外双环轮廓。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{09_kernels_and_features.png}
+  \caption{卷积核与中间层特征图可视化：(a--c) 评测 CNN \texttt{conv1} 及 DCGAN/cGAN 判别器首层图像通道卷积核；(d--f) 评测 CNN \texttt{conv2}、DCGAN 生成器首层与 cGAN 判别器首层前 16 通道特征图。}
+  \label{fig:kernels_feats}
+\end{figure}
+
+\subsection{Grad-CAM 与 4$\times$4 局部遮挡特征重要性}
+
+图~\ref{fig:cam_occ} 针对真实测试集 0--9 每类首个样本，并列给出原图、面向预测类的 \texttt{conv2} Grad-CAM 热力图，以及用归一化背景值 $-1$ 滑动遮挡 $4\times 4$ 块后的目标类 Softmax 概率下降量 $\Delta P = P_{\text{base}} - P_{\text{masked}}$。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{10_cam_and_occlusion.png}
+  \caption{真实 MNIST 0--9 样本的 Grad-CAM与 4$\times$4 滑动遮挡特征重要性}
+  \label{fig:cam_occ}
+\end{figure}
+
+对比两排结果可见，分类器在识别不同数字时存在明显的局部冗余度差异：对于笔画简单或全局结构冗余度较高的数字（如 0、1、6、7），遮挡单个 $4\times 4$ 像素块对整体识别影响有限，遮挡热力图整体偏淡，仅在 0 的左侧弧段或 1 的中段竖笔处呈浅橙色。相比之下，拓扑结构易混淆的数字（3、5、8、9）的判别依据主要集中在关键转折与封口位置——如数字 3 的中腰拐点与底部弯钩、数字 5 的顶横与左下转折、数字 8 的腰部交叉处以及数字 9 的右上闭合下沿；一旦这些区域被 $4\times 4$ 块遮挡，预测概率即下降 0.5 以上。Grad-CAM 在上述位置同样给出暖橙色高响应，表明反向梯度归因与前向遮挡扰动在判别性笔画定位上一致。
+
+\subsection{128 维真实测试特征 PCA 降维分布}
+
+图~\ref{fig:pca} 对独立评测 CNN 在前 1,000 张真实 MNIST 测试图上提取的 128 维 ReLU 特征进行了确定性 SVD 降维，PC1 与 PC2 的方差解释率分别为 19.2\% 和 18.2\%（合计 37.4\%）。在二维线性投影中，10 个类别已呈现明显的聚类趋势：数字 0（右下深蓝）与 6（右下亮黄）分离度最高；而局部笔画相近的数字则相互邻近或重叠，其中 4、7、9 集中在左侧区域，3、5、8 在中下部存在明显的交界区。这一特征分布也为第 3.3 节中评测器 A 将部分书写圆润的 5 误判为 3 提供了几何层面的解释。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.86\linewidth]{11_feature_pca.pdf}
+  \caption{独立评测 CNN 128 维真实测试特征的二维 PCA 降维分布}
+  \label{fig:pca}
+\end{figure}
+\FloatBarrier
+
+% ==================== 7. 工程实现、核心结论与局限说明 ====================
+\section{结论}
+
+本工程采用配置与代码解耦、断点可恢复与自动化完整性校验的模块化设计，各核心目录与脚本职责汇总于表~\ref{tab:code_arch}。所有训练脚本每轮保存检查点与各 RNG 状态，日志采用 GPU 端累积并经逐位等价核验（\texttt{check\_logging\_equivalence.py}）；四批主线报告与两组人像拓展目录均配有独立核验脚本（\texttt{verify\_outputs.py}、\texttt{verify\_extensions.py} 等）和 SHA-256 记录，确保文内所有数字、表格与图片均可逐项溯源。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{本工程核心代码模块职责、注释覆盖与自动化复现核验机制}
+  \label{tab:code_arch}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lll}
+    \toprule
+    模块分类 & 核心文件与目录（完整中文注释） & 主要职责与防错机制 \\
+    \midrule
+    模型与配置 & \texttt{models/\{vanilla\_gan,dcgan,cgan,mnist\_classifier\}.py} & 三类 GAN 与独立评测 CNN；\texttt{configs/} 固化共享超参协议 \\
+    基础训练评测 & \texttt{train\_gan.py}, \texttt{eval\_gan.py}, \texttt{common.py} & 断点续训、固定噪声演化网格、MNIST-FD、类别熵与条件混淆矩阵 \\
+    风格迁移双范式 & \texttt{style\_transfer/\{gatys\_vgg19,run\_ablation,adain\_inference\}.py} & 冻结 VGG19/AvgPool、L-BFGS 消融、TV/多尺度与匹配预训练 AdaIN \\
+    扩展与机制审计 & \texttt{run\_\{extensions,overnight,mechanisms\}.py}, \texttt{external\_gan\_metrics.py} & 多种子、EMA+BN 校准、Inception FID/P/R、SN 精确 SVD 与形态检验 \\
+    人像跨范式拓展 & \texttt{stylize\_photo.py}, \texttt{outputs/portrait\_imagegen\_v1/collect\_outputs.py} & 真实人像 AdaIN 三档小样生成、\texttt{image\_gen} 九风格归档与 SHA-256 校验 \\
+    可视化与报告 & \texttt{visualize.py}, \texttt{report/generate\_\{report,extra\}\_figures.py} & 五维机理可视化、全套 18 组蓝橙学术图表生成与报告自动化编译 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+综合上述手写数字生成、风格迁移、人像拓展及可解释性实验，主要结论如下：
+\begin{enumerate}[leftmargin=2em,itemsep=2pt,topsep=2pt]
+	\item \textbf{空间归纳偏置与条件信息决定生成质量，EMA 可显著稳定 MLP 训练：}在三个种子及三套独立评测空间（A、B、外部 Inception-v3）下，模型排序均稳定为 $\mathrm{cGAN} < \mathrm{DCGAN} < \mathrm{Vanilla\ GAN}$。尽管 Vanilla GAN 参数量最高（2.02M），但缺少卷积归纳偏置导致跨种子方差很大（$77.6\pm 18.1$）；引入 EMA（0.999）后，其外部 Inception FID 由 64.719 降至 22.947，Precision 与 Recall 同步大幅提升，但整体仍明显落后于卷积模型。
+	\item \textbf{双评测器审计与 Precision/Recall 分解有助于避免单指标误判：}cGAN 最初被判为“$5\rightarrow 3$”的 47 张样本经独立分类器 B 复核后，有 45 张重新判回 5，证实偏差主要源于评测器 A 在真实测试集上对 $5\rightarrow 3$ 的分类弱项；外部流形指标则区分出 cGAN 保真度更高（Precision 0.585）与 DCGAN 覆盖更宽（Recall 0.735）的差异。
+	\item \textbf{常见稳定化技巧需结合具体损失函数与训练预算实测验证：}在当前 DCGAN 配置（BCE 损失、保留 BN、50 轮训练）下，0.9 单侧标签平滑跨种子方向不一致；SN 与 TTUR 的 $2\times 2$ 对照虽经 float64 精确 SVD 证实 18 个卷积核矩阵的最大奇异值均约束在 $1.000\text{--}1.005$，但受 $lr_G$ 减半与 BN 叠加影响，最终指标仍未能超过等学习率原基准（11.388）。
+	\item \textbf{优化式与前馈式风格迁移在质量、速度与平滑度间存在明确权衡：}Gatys 300 步迭代的笔触细节最好，但耗时 33--50 秒；等时间下 $256\rightarrow 512$ 多尺度仅在结构复杂的宇航员/Mosaic 上占优（$-3.89\%$）；固定 $\gamma=1.0$ 的 TV 正则可温和去噪，而按初始占比定标的相对 TV 在后期易主导总损失导致过度平滑；前馈 AdaIN 单次前向仅需 45--47 ms，提速 709--1110 倍。
+	\item \textbf{人像跨范式对比明确了三类风格迁移方法的适用场景：}AdaIN 虽能以 32--35 ms 实时处理人像，但高强度参考纹理（如 Mosaic 0.75，TV 0.115）容易破坏面部皮肤质感；\texttt{portrait\_imagegen\_v1} 中的提示词驱动语义重绘无需参考图，在摄影写实、纸本绘画（水彩/素描/水墨）、厚涂油画与赛博朋克四类风格上均保持了较自然的光影与笔触，但在实际使用时仍需关注局部身份细节的漂移问题。
+\end{enumerate}
+
+
+
+% ==================== 参考文献 ====================
+\begin{thebibliography}{10}
+\bibitem{goodfellow2014generative}
+Goodfellow I, Pouget-Abadie J, Mirza M, et al. Generative Adversarial Nets. \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2014, 27: 2672--2680.
+
+\bibitem{radford2015unsupervised}
+Radford A, Metz L, Chintala S. Unsupervised Representation Learning with Deep Convolutional Generative Adversarial Networks. \textit{International Conference on Learning Representations (ICLR)}, 2016.
+
+\bibitem{mirza2014conditional}
+Mirza M, Osindero S. Conditional Generative Adversarial Nets. \textit{arXiv preprint arXiv:1411.1784}, 2014.
+
+\bibitem{gatys2015neural}
+Gatys L A, Ecker A S, Bethge M. A Neural Algorithm of Artistic Style. \textit{arXiv preprint arXiv:1508.06576}, 2015.
+
+\bibitem{huang2017arbitrary}
+Huang X, Belongie S. Arbitrary Style Transfer in Real-time with Adaptive Instance Normalization. \textit{Proceedings of the IEEE International Conference on Computer Vision (ICCV)}, 2017: 1501--1510.
+
+\bibitem{salimans2016improved}
+Salimans T, Goodfellow I, Zaremba W, et al. Improved Techniques for Training GANs. \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2016, 29: 2234--2242.
+
+\bibitem{heusel2017gans}
+Heusel M, Ramsauer H, Unterthiner T, Nessler B, Hochreiter S. GANs Trained by a Two Time-Scale Update Rule Converge to a Local Nash Equilibrium. \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2017, 30: 6626--6637.
+
+\bibitem{miyato2018spectral}
+Miyato T, Kataoka T, Koyama M, Yoshida Y. Spectral Normalization for Generative Adversarial Networks. \textit{International Conference on Learning Representations (ICLR)}, 2018.
+
+\bibitem{kynkaanniemi2019improved}
+Kynk\"a\"anniemi T, Karras T, Laine S, Lehtinen J, Aila T. Improved Precision and Recall Metric for Assessing Generative Models. \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2019, 32: 3927--3936.
+
+\bibitem{yaz2018unusual}
+Yaz\i c\i{} Y, Foo C-S, Winkler S, Yap K-H, Piliouras G, Chandrasekhar V. The Unusual Effectiveness of Averaging in GAN Training. \textit{International Conference on Learning Representations (ICLR)}, 2019.
+
+\bibitem{lucic2018gans}
+Lucic M, Kurach K, Michalski M, Gelly S, Bousquet O. Are GANs Created Equal? A Large-Scale Study. \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2018, 31: 700--709.
+
+\bibitem{selvaraju2017grad}
+Selvaraju R R, Cogswell M, Das A, Vedantam R, Parikh D, Batra D. Grad-CAM: Visual Explanations from Deep Networks via Gradient-Based Localization. \textit{Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)}, 2017: 618--626.
+\end{thebibliography}
+
+\end{document}

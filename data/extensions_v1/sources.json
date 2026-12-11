@@ -1,0 +1,22 @@
+[
+  {
+    "path": "data\\extensions_v1\\astronaut.png",
+    "url": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/astronaut.png",
+    "sha256": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5"
+  },
+  {
+    "path": "data\\extensions_v1\\coffee.png",
+    "url": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/coffee.png",
+    "sha256": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7"
+  },
+  {
+    "path": "data\\extensions_v1\\mosaic.jpg",
+    "url": "https://raw.githubusercontent.com/pytorch/examples/main/fast_neural_style/images/style-images/mosaic.jpg",
+    "sha256": "17698add60e1ce8618103c04e6cdddc5ac21b82181a37b7517413f36a5b785a4"
+  },
+  {
+    "path": "data\\extensions_v1\\candy.jpg",
+    "url": "https://raw.githubusercontent.com/pytorch/examples/main/fast_neural_style/images/style-images/candy.jpg",
+    "sha256": "1af09b2c18a6674b7d88849cb87564dd77e1ce04d1517bb085449b614cc0c8d8"
+  }
+]

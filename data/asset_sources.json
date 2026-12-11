@@ -1,0 +1,14 @@
+{
+  "content": {
+    "path": "data/content/content.jpg",
+    "url": "https://raw.githubusercontent.com/pytorch/tutorials/main/_static/img/neural-style/dancing.jpg",
+    "sha256": "78e804c0c1d54da8d67e9d072c1eec514b91f4d1f296cdf9bf16d6e54d63116a",
+    "note": "PyTorch tutorial example; educational use, not a claim of public-domain status"
+  },
+  "style": {
+    "path": "data/style/style.jpg",
+    "url": "https://raw.githubusercontent.com/pytorch/tutorials/main/_static/img/neural-style/picasso.jpg",
+    "sha256": "6b3c67ea9ec82b09bd7520dd09dad2f1176347d740fd2042c88720e780691a7c",
+    "note": "PyTorch tutorial example; educational use, not a claim of public-domain status"
+  }
+}

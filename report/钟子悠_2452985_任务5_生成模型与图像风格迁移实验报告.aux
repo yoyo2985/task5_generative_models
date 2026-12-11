@@ -1,0 +1,132 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand*\HyPL@Entry[1]{}
+\HyPL@Entry{0<</S/D>>}
+\citation{goodfellow2014generative}
+\citation{radford2015unsupervised}
+\citation{mirza2014conditional}
+\@writefile{toc}{\contentsline {section}{\numberline {1}实验背景、递进研究设计与统一架构可视化}{3}{section.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces 三类 GAN 生成器、判别器与独立评测分类器的结构与参数量明细}}{3}{table.caption.4}\protected@file@percent }
+\newlabel{tab:model_params}{{1}{3}{三类 GAN 生成器、判别器与独立评测分类器的结构与参数量明细}{table.caption.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces 本工程端到端研究闭环流程：蓝色为手写数字生成、消融审计与可解释性主线，橙色为三代图像风格迁移与真实人像跨范式拓展主线。}}{4}{figure.caption.2}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:pipeline_flow}{{1}{4}{本工程端到端研究闭环流程：蓝色为手写数字生成、消融审计与可解释性主线，橙色为三代图像风格迁移与真实人像跨范式拓展主线。}{figure.caption.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces 网络可视化：三类手写数字 GAN（蓝框）与三代神经风格迁移范式（橙框）的统一网络结构与前向数据流。}}{4}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:arch_unified}{{2}{4}{网络可视化：三类手写数字 GAN（蓝框）与三代神经风格迁移范式（橙框）的统一网络结构与前向数据流。}{figure.caption.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2}手写数字生成：训练动态、多种子基准与外部流形评测}{4}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}三模型训练动态与固定噪声演化观察}{4}{subsection.2.1}\protected@file@percent }
+\newlabel{eq:gan_loss}{{1}{4}{三模型训练动态与固定噪声演化观察}{equation.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Vanilla GAN、DCGAN 与 cGAN（seed=42）在 50 轮训练中的生成器/判别器 BCE 损失（上）与 Sigmoid 判别概率（下）演化曲线。}}{5}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:train_curves}{{3}{5}{Vanilla GAN、DCGAN 与 cGAN（seed=42）在 50 轮训练中的生成器/判别器 BCE 损失（上）与 Sigmoid 判别概率（下）演化曲线。}{figure.caption.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}多种子稳定性、类别覆盖与逐类多样性分析}{5}{subsection.2.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces 三类 GAN 在三随机种子下的逐种子明细与双自训评测器汇总}}{5}{table.caption.7}\protected@file@percent }
+\newlabel{tab:multiseed_detail}{{2}{5}{三类 GAN 在三随机种子下的逐种子明细与双自训评测器汇总}{table.caption.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces 固定噪声 $z_{\mathrm  {fixed}}$ 下 Vanilla GAN、DCGAN 与 cGAN 在第 1、10、30、50 轮的生成演化对比（cGAN 每列对应固定标签 0--9）。}}{6}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:evo_grid}{{4}{6}{固定噪声 $z_{\mathrm {fixed}}$ 下 Vanilla GAN、DCGAN 与 cGAN 在第 1、10、30、50 轮的生成演化对比（cGAN 每列对应固定标签 0--9）。}{figure.caption.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces (a) seed=42 四阶段检查点（Epoch 1/10/30/50）的 MNIST-FD 演化轨迹；(b) 三随机种子基准在主评测器 A 与独立评测器 B 下的排序一致性。}}{6}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:traj_multiseed}{{5}{6}{(a) seed=42 四阶段检查点（Epoch 1/10/30/50）的 MNIST-FD 演化轨迹；(b) 三随机种子基准在主评测器 A 与独立评测器 B 下的排序一致性。}{figure.caption.8}{}}
+\citation{kynkaanniemi2019improved}
+\citation{lucic2018gans}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces (a) 三类 GAN 在 5,000 张生成样本中的 0--9 预测类别计数分布；(b) 按预测类分组的 128 维特征两两 RMS 距离相对真实测试集比值热力图。}}{7}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:class_div}{{6}{7}{(a) 三类 GAN 在 5,000 张生成样本中的 0--9 预测类别计数分布；(b) 按预测类分组的 128 维特征两两 RMS 距离相对真实测试集比值热力图。}{figure.caption.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}外部 Inception-v3 FID、Precision/Recall 与记忆化审计}{7}{subsection.2.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces 外部预训练 Inception-v3（10k vs 10k，三种子均值 $\pm $ SD）下的 FID、Precision、Recall 与像素最近邻审计}}{8}{table.caption.10}\protected@file@percent }
+\newlabel{tab:external_fid_pr}{{3}{8}{外部预训练 Inception-v3（10k vs 10k，三种子均值 $\pm $ SD）下的 FID、Precision、Recall 与像素最近邻审计}{table.caption.10}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces (a) 外部预训练 Inception-v3 FID 在普通权重与 EMA 权重下的三种子对照；(b) Precision–Recall 流形平面上 EMA 带来的双维演化轨迹。}}{8}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:external_fid_pr}{{7}{8}{(a) 外部预训练 Inception-v3 FID 在普通权重与 EMA 权重下的三种子对照；(b) Precision–Recall 流形平面上 EMA 带来的双维演化轨迹。}{figure.caption.11}{}}
+\citation{salimans2016improved}
+\citation{yaz2018unusual}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces (a) 5,000 张生成图到 60,000 训练集在 128 维 CNN 特征空间的平均最近邻距离（虚线为真实测试集参考 9.178）；(b) 随机 32 张样本在像素空间的 L2 最近邻 RMSE。}}{9}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:nn_audit}{{8}{9}{(a) 5,000 张生成图到 60,000 训练集在 128 维 CNN 特征空间的平均最近邻距离（虚线为真实测试集参考 9.178）；(b) 随机 32 张样本在像素空间的 L2 最近邻 RMSE。}{figure.caption.12}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Vanilla GAN + EMA（seed=42）无筛选随机 32 张生成图及其在 60,000 张 MNIST 训练集中的像素 L2 最近邻成对展示（每对左为生成图，右为最近邻训练图）。}}{9}{figure.caption.13}\protected@file@percent }
+\newlabel{fig:vanilla_ema_nn}{{9}{9}{Vanilla GAN + EMA（seed=42）无筛选随机 32 张生成图及其在 60,000 张 MNIST 训练集中的像素 L2 最近邻成对展示（每对左为生成图，右为最近邻训练图）。}{figure.caption.13}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}训练稳定化消融、评测器分歧审计与潜空间机理分析}{9}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}三组同轨迹配对实验对照}{9}{subsection.3.1}\protected@file@percent }
+\citation{miyato2018spectral}
+\citation{heusel2017gans}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces 同轨迹配对下的 EMA 效应剥离}}{10}{table.caption.14}\protected@file@percent }
+\newlabel{tab:ema_paired}{{4}{10}{同轨迹配对下的 EMA 效应剥离}{table.caption.14}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces (a) DCGAN 单侧标签平滑（0.95）与三类 GAN 旁路 EMA 在 A/B 双评测器下的三种子配对差值；(b) DCGAN 判别器学习率三档、BN 校准与 EMA 的交叉对照曲线。}}{10}{figure.caption.15}\protected@file@percent }
+\newlabel{fig:paired_lr}{{10}{10}{(a) DCGAN 单侧标签平滑（0.95）与三类 GAN 旁路 EMA 在 A/B 双评测器下的三种子配对差值；(b) DCGAN 判别器学习率三档、BN 校准与 EMA 的交叉对照曲线。}{figure.caption.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}因子对照与奇异值审计}{10}{subsection.3.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces DCGAN 谱归一化（SN）与学习率策略的外部 Inception 评测结果及逐种子交互项（三种子均值 $\pm $ SD）}}{11}{table.caption.16}\protected@file@percent }
+\newlabel{tab:sn_factorial}{{5}{11}{DCGAN 谱归一化（SN）与学习率策略的外部 Inception 评测结果及逐种子交互项（三种子均值 $\pm $ SD）}{table.caption.16}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces (a) DCGAN 在五组 SN 与学习率配置下的外部 Inception FID 对照；(b) 判别器三层卷积展开核矩阵的 CPU/float64 精确最大奇异值审计。}}{11}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:sn_svd}{{11}{11}{(a) DCGAN 在五组 SN 与学习率配置下的外部 Inception FID 对照；(b) 判别器三层卷积展开核矩阵的 CPU/float64 精确最大奇异值审计。}{figure.caption.17}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}cGAN异常的双评测器复核}{11}{subsection.3.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces (a) cGAN（seed=42）条件混淆矩阵（行归一化 \%）；(b) 主评测器 A 与独立评测器 B 在真实测试集与生成集数字 5 上的一致率对比。}}{12}{figure.caption.18}\protected@file@percent }
+\newlabel{fig:cgan_ab}{{12}{12}{(a) cGAN（seed=42）条件混淆矩阵（行归一化 \%）；(b) 主评测器 A 与独立评测器 B 在真实测试集与生成集数字 5 上的一致率对比。}{figure.caption.18}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces 评测器 A 判定为“指定 5 却预测 3”的全部 47 张无筛选样本（标题中 \texttt  {B} 为独立分类器 B 的预测标签，\texttt  {\#} 为全局索引；其中 45 张在 B 下判回 5）。}}{12}{figure.caption.19}\protected@file@percent }
+\newlabel{fig:five_to_three}{{13}{12}{评测器 A 判定为“指定 5 却预测 3”的全部 47 张无筛选样本（标题中 \texttt {B} 为独立分类器 B 的预测标签，\texttt {\#} 为全局索引；其中 45 张在 B 下判回 5）。}{figure.caption.19}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}条件控制解耦、形态一致性与潜空间插值几何}{13}{subsection.3.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces cGAN 条件控制与无条件 DCGAN 潜空间连续过渡展示。}}{13}{figure.caption.20}\protected@file@percent }
+\newlabel{fig:cond_interp}{{14}{13}{cGAN 条件控制与无条件 DCGAN 潜空间连续过渡展示。}{figure.caption.20}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces cGAN 去类别均值后的跨数字形态一致性定量检验（每种子 2,000 组 $\times $ 10 类，比值 $<1$ 表示固定 $z$ 更一致）}}{13}{table.caption.21}\protected@file@percent }
+\newlabel{tab:morph_consistency}{{6}{13}{cGAN 去类别均值后的跨数字形态一致性定量检验（每种子 2,000 组 $\times $ 10 类，比值 $<1$ 表示固定 $z$ 更一致）}{table.caption.21}{}}
+\citation{gatys2015neural}
+\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces (a) cGAN 去类别均值后的跨数字形态残差方差比（$p=0.005$）；(b) DCGAN 16 步插值下 Lerp 半径坍缩与半径插值 Slerp 的范数及分类器置信度对比。}}{14}{figure.caption.22}\protected@file@percent }
+\newlabel{fig:morph_slerp}{{15}{14}{(a) cGAN 去类别均值后的跨数字形态残差方差比（$p=0.005$）；(b) DCGAN 16 步插值下 Lerp 半径坍缩与半径插值 Slerp 的范数及分类器置信度对比。}{figure.caption.22}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}神经图像风格迁移}{14}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Gatys 优化定义、权重扫描与特征层消融}{14}{subsection.4.1}\protected@file@percent }
+\newlabel{eq:style_full}{{2}{14}{Gatys 优化定义、权重扫描与特征层消融}{equation.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Gatys VGG19 风格迁移权重扫描与特征层消融定量汇总（舞者 $\times $ Picasso，300 步 L-BFGS）}}{14}{table.caption.24}\protected@file@percent }
+\newlabel{tab:style_ablation}{{7}{14}{Gatys VGG19 风格迁移权重扫描与特征层消融定量汇总（舞者 $\times $ Picasso，300 步 L-BFGS）}{table.caption.24}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces Gatys VGG19 基准风格迁移三联图（左：舞者内容图；中：Picasso 风格参考图；右：全层 $\beta =10^6$、300 步 L-BFGS 迁移结果）。}}{15}{figure.caption.23}\protected@file@percent }
+\newlabel{fig:style_triptych}{{16}{15}{Gatys VGG19 基准风格迁移三联图（左：舞者内容图；中：Picasso 风格参考图；右：全层 $\beta =10^6$、300 步 L-BFGS 迁移结果）。}{figure.caption.23}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces Gatys VGG19 风格迁移超参数扫描与特征层级消融实图对比。}}{15}{figure.caption.25}\protected@file@percent }
+\newlabel{fig:style_base}{{17}{15}{Gatys VGG19 风格迁移超参数扫描与特征层级消融实图对比。}{figure.caption.25}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}多素材泛化、正则与初始化对照}{16}{subsection.4.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces 固定 $\alpha =1,\beta =10^6$下的 3 内容 $\times $ 3 风格迁移泛化矩阵。}}{16}{figure.caption.26}\protected@file@percent }
+\newlabel{fig:style_matrix}{{18}{16}{固定 $\alpha =1,\beta =10^6$下的 3 内容 $\times $ 3 风格迁移泛化矩阵。}{figure.caption.26}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces (a) 3$\times $3 风格矩阵的共同目标 $L_c+10^6 L_s$ 分布热力图；(b) 三对代表素材在等时间（isotime）配对下多尺度相对单尺度的共同目标变化率}}{17}{figure.caption.27}\protected@file@percent }
+\newlabel{fig:style_matrix_iso}{{19}{17}{(a) 3$\times $3 风格矩阵的共同目标 $L_c+10^6 L_s$ 分布热力图；(b) 三对代表素材在等时间（isotime）配对下多尺度相对单尺度的共同目标变化率}{figure.caption.27}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {20}{\ignorespaces 三对代表素材在 512 控制（$\gamma =0$）、固定 TV（$\gamma =0.1/1.0$）与 256$\rightarrow $512 多尺度下的实际视觉效果对比。}}{17}{figure.caption.28}\protected@file@percent }
+\newlabel{fig:tv_visual}{{20}{17}{三对代表素材在 512 控制（$\gamma =0$）、固定 TV（$\gamma =0.1/1.0$）与 256$\rightarrow $512 多尺度下的实际视觉效果对比。}{figure.caption.28}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces 相对 TV（按初始损失 1\% / 10\% 定标）在三对素材上的优化末期失衡现象定量记录}}{17}{table.caption.29}\protected@file@percent }
+\newlabel{tab:rel_tv}{{8}{17}{相对 TV（按初始损失 1\% / 10\% 定标）在三对素材上的优化末期失衡现象定量记录}{table.caption.29}{}}
+\citation{huang2017arbitrary}
+\@writefile{lof}{\contentsline {figure}{\numberline {21}{\ignorespaces (a) 固定 TV（$\gamma =0.1/1.0$）与相对 TV（初始 1\%）相对无 TV 基准的全变差降幅；(b) 舞者/Picasso 内容初始化与三随机种子白噪声初始化的 300 步收敛曲线。}}{18}{figure.caption.30}\protected@file@percent }
+\newlabel{fig:tv_init}{{21}{18}{(a) 固定 TV（$\gamma =0.1/1.0$）与相对 TV（初始 1\%）相对无 TV 基准的全变差降幅；(b) 舞者/Picasso 内容初始化与三随机种子白噪声初始化的 300 步收敛曲线。}{figure.caption.30}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}等时间多尺度、前馈 AdaIN 对照与经验 Pareto }{18}{subsection.4.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces 优化式 Gatys（全步/多尺度/等时间）与前馈式 AdaIN 的跨范式统一评估对比}}{18}{table.caption.31}\protected@file@percent }
+\newlabel{tab:style_paradigm}{{9}{18}{优化式 Gatys（全步/多尺度/等时间）与前馈式 AdaIN 的跨范式统一评估对比}{table.caption.31}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {22}{\ignorespaces (a) 舞者/Picasso 上 Gatys $\beta $ 扫描、多尺度、等时间与 AdaIN 多强度的经验 Pareto 内容–风格取舍；(b) 三对素材下优化范式与前馈 AdaIN 的单张推理延迟对比（对数坐标）。}}{19}{figure.caption.32}\protected@file@percent }
+\newlabel{fig:style_pareto}{{22}{19}{(a) 舞者/Picasso 上 Gatys $\beta $ 扫描、多尺度、等时间与 AdaIN 多强度的经验 Pareto 内容–风格取舍；(b) 三对素材下优化范式与前馈 AdaIN 的单张推理延迟对比（对数坐标）。}{figure.caption.32}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {23}{\ignorespaces 三对代表素材在 Gatys 512 全步、多尺度 256$\rightarrow $512、等时间 512 单尺度与前馈 AdaIN 下的实际迁移视觉对比。}}{19}{figure.caption.33}\protected@file@percent }
+\newlabel{fig:paradigm_visual}{{23}{19}{三对代表素材在 Gatys 512 全步、多尺度 256$\rightarrow $512、等时间 512 单尺度与前馈 AdaIN 下的实际迁移视觉对比。}{figure.caption.33}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}人像跨范式风格拓展}{20}{section.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {24}{\ignorespaces 真实人像的经典前馈 AdaIN 风格迁移对比：左列为 Picasso、Mosaic、Candy 风格参考图，右三列依次为强度 0.25、0.50、0.75 输出及实测单张推理耗时。}}{21}{figure.caption.34}\protected@file@percent }
+\newlabel{fig:portrait_adain}{{24}{21}{真实人像的经典前馈 AdaIN 风格迁移对比：左列为 Picasso、Mosaic、Candy 风格参考图，右三列依次为强度 0.25、0.50、0.75 输出及实测单张推理耗时。}{figure.caption.34}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces 人像原图与 \texttt  {portrait\_imagegen\_v1} 九种高分辨率风格重绘的低层图像统计明细}}{21}{table.caption.36}\protected@file@percent }
+\newlabel{tab:portrait_stats}{{10}{21}{人像原图与 \texttt {portrait\_imagegen\_v1} 九种高分辨率风格重绘的低层图像统计明细}{table.caption.36}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {25}{\ignorespaces 同一人像经内置 \texttt  {image\_gen} 生成的九种高分辨率（$1049\times 1500$）语义重绘风格总览。}}{22}{figure.caption.35}\protected@file@percent }
+\newlabel{fig:portrait_imagegen}{{25}{22}{同一人像经内置 \texttt {image\_gen} 生成的九种高分辨率（$1049\times 1500$）语义重绘风格总览。}{figure.caption.35}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {26}{\ignorespaces (a) 真实人像上 AdaIN（三风格 0.25$\rightarrow $0.75 轨迹）与 \texttt  {image\_gen} 九风格的像素 L1 偏离 vs HSV 饱和度分布；(b) 九种重绘风格的全变差 TV 笔触复杂度与红蓝暖度对比。}}{22}{figure.caption.37}\protected@file@percent }
+\newlabel{fig:portrait_stats}{{26}{22}{(a) 真实人像上 AdaIN（三风格 0.25$\rightarrow $0.75 轨迹）与 \texttt {image\_gen} 九风格的像素 L1 偏离 vs HSV 饱和度分布；(b) 九种重绘风格的全变差 TV 笔触复杂度与红蓝暖度对比。}{figure.caption.37}{}}
+\citation{selvaraju2017grad}
+\@writefile{toc}{\contentsline {section}{\numberline {6}卷积核、特征分布、Grad-CAM 与遮挡重要性可视化}{23}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}卷积核与中间层空间特征图可视化}{23}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Grad-CAM 与 4$\times $4 局部遮挡特征重要性}{23}{subsection.6.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {27}{\ignorespaces 卷积核与中间层特征图可视化：(a--c) 评测 CNN \texttt  {conv1} 及 DCGAN/cGAN 判别器首层图像通道卷积核；(d--f) 评测 CNN \texttt  {conv2}、DCGAN 生成器首层与 cGAN 判别器首层前 16 通道特征图。}}{24}{figure.caption.38}\protected@file@percent }
+\newlabel{fig:kernels_feats}{{27}{24}{卷积核与中间层特征图可视化：(a--c) 评测 CNN \texttt {conv1} 及 DCGAN/cGAN 判别器首层图像通道卷积核；(d--f) 评测 CNN \texttt {conv2}、DCGAN 生成器首层与 cGAN 判别器首层前 16 通道特征图。}{figure.caption.38}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {28}{\ignorespaces 真实 MNIST 0--9 样本的 Grad-CAM与 4$\times $4 滑动遮挡特征重要性}}{24}{figure.caption.39}\protected@file@percent }
+\newlabel{fig:cam_occ}{{28}{24}{真实 MNIST 0--9 样本的 Grad-CAM与 4$\times $4 滑动遮挡特征重要性}{figure.caption.39}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}128 维真实测试特征 PCA 降维分布}{24}{subsection.6.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {29}{\ignorespaces 独立评测 CNN 128 维真实测试特征的二维 PCA 降维分布}}{25}{figure.caption.40}\protected@file@percent }
+\newlabel{fig:pca}{{29}{25}{独立评测 CNN 128 维真实测试特征的二维 PCA 降维分布}{figure.caption.40}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}结论}{25}{section.7}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces 本工程核心代码模块职责、注释覆盖与自动化复现核验机制}}{25}{table.caption.41}\protected@file@percent }
+\newlabel{tab:code_arch}{{11}{25}{本工程核心代码模块职责、注释覆盖与自动化复现核验机制}{table.caption.41}{}}
+\bibcite{goodfellow2014generative}{1}
+\bibcite{radford2015unsupervised}{2}
+\bibcite{mirza2014conditional}{3}
+\bibcite{gatys2015neural}{4}
+\bibcite{huang2017arbitrary}{5}
+\bibcite{salimans2016improved}{6}
+\bibcite{heusel2017gans}{7}
+\bibcite{miyato2018spectral}{8}
+\bibcite{kynkaanniemi2019improved}{9}
+\bibcite{yaz2018unusual}{10}
+\bibcite{lucic2018gans}{11}
+\bibcite{selvaraju2017grad}{12}
+\gdef \@abspage@last{27}

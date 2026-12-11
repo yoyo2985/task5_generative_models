@@ -1,0 +1,20 @@
+\contentsline {section}{\numberline {1}实验背景、递进研究设计与统一架构可视化}{3}{section.1}%
+\contentsline {section}{\numberline {2}手写数字生成：训练动态、多种子基准与外部流形评测}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}三模型训练动态与固定噪声演化观察}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}多种子稳定性、类别覆盖与逐类多样性分析}{5}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}外部 Inception-v3 FID、Precision/Recall 与记忆化审计}{7}{subsection.2.3}%
+\contentsline {section}{\numberline {3}训练稳定化消融、评测器分歧审计与潜空间机理分析}{9}{section.3}%
+\contentsline {subsection}{\numberline {3.1}三组同轨迹配对实验对照}{9}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}因子对照与奇异值审计}{10}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}cGAN异常的双评测器复核}{11}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}条件控制解耦、形态一致性与潜空间插值几何}{13}{subsection.3.4}%
+\contentsline {section}{\numberline {4}神经图像风格迁移}{14}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Gatys 优化定义、权重扫描与特征层消融}{14}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}多素材泛化、正则与初始化对照}{16}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}等时间多尺度、前馈 AdaIN 对照与经验 Pareto }{18}{subsection.4.3}%
+\contentsline {section}{\numberline {5}人像跨范式风格拓展}{20}{section.5}%
+\contentsline {section}{\numberline {6}卷积核、特征分布、Grad-CAM 与遮挡重要性可视化}{23}{section.6}%
+\contentsline {subsection}{\numberline {6.1}卷积核与中间层空间特征图可视化}{23}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Grad-CAM 与 4$\times $4 局部遮挡特征重要性}{23}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}128 维真实测试特征 PCA 降维分布}{24}{subsection.6.3}%
+\contentsline {section}{\numberline {7}结论}{25}{section.7}%

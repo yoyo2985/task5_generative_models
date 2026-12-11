@@ -1,0 +1,24 @@
+# 固定协议记录（不是运行参数入口）；实际训练YAML由run_extensions.py生成。
+# 查看原测试结果后固定的探索性补充范围；不根据新测试结果筛选设置。
+training_seeds: [42, 2026, 3407]
+evaluation_seed: 10042
+evaluation_samples: 5000
+epochs: 50
+checkpoint_epochs: [1, 10, 30, 50]
+smoothing:
+  model: dcgan
+  baseline_real_label: 1.0
+  alternative_real_label: 0.9
+  paired_seeds: [42, 2026, 3407]
+secondary_classifier:
+  train_seed: 2027
+  split_seed: 31415
+  validation_per_class: 500
+  epochs: 10
+  selection: minimum_validation_cross_entropy
+style_matrix:
+  contents: [dancer, astronaut, coffee]
+  styles: [picasso, mosaic, candy]
+  image_size: 512
+  steps: 300
+  style_weight: 1000000.0

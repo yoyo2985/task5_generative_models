@@ -1,0 +1,3 @@
+# Python3.11+. Workspace-local deps. pytorch-fid0.3.0 calls sqrtm(disp=False), removed in SciPy1.18.
+pytorch-fid==0.3.0
+scipy==1.17.1
